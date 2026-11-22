@@ -201,8 +201,6 @@ public class Ghost extends NPC {
         this.detectionRadius = detectionRadius;
     }
 
-
-
     @Override
     public void performAction(Player player) {
         if (isBanished) {
@@ -212,6 +210,10 @@ public class Ghost extends NPC {
                 onBanishFinished();
                 setMapEntityStatus(MapEntityStatus.REMOVED);
             }
+            return;
+        }
+
+        if (map.isBookOpen()) {
             return;
         }
 
@@ -483,6 +485,7 @@ public class Ghost extends NPC {
             onKillPlayer(player);
         }
 
+        //
         if (attackTimer >= attackLength) {
             stopAttacking();
         }
