@@ -18,8 +18,11 @@ import Level.*;
 import Lighting.DarknessManager;
 import Maps.BasementMap;
 import Maps.DungeonSecretRoomMap;
+import Maps.HouseEntranceHallMap;
 import Players.DeanPlayer;
+import Players.GracePlayer;
 import Puzzles.PuzzleManager;
+import Scripts.GoldenDoorScript;
 import Scripts.DungeonMap.ValeIntroScript;
 import Utils.Direction;
 import Utils.Point;
@@ -155,7 +158,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
         // setup player
         // player = new Cat(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
-        player = new DeanPlayer(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
+        player = createPlayer(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
         player.setMap(map);
         playLevelScreenState = PlayLevelScreenState.RUNNING;
         player.setFacingDirection(Direction.LEFT);
@@ -385,6 +388,16 @@ public class PlayLevelScreen extends Screen implements GameListener {
         return null;
     }
 
+    // Dean plays the first level; once he has gone through the golden door the game is played as Grace
+    // (the flag is kept in checkpoints, so restarting brings back whichever of them it was)
+    private boolean isPlayingAsGrace() {
+        return flagManager.isFlagSet(GoldenDoorScript.PLAYING_AS_GRACE);
+    }
+
+    private Player createPlayer(float x, float y) {
+        return isPlayingAsGrace() ? new GracePlayer(x, y) : new DeanPlayer(x, y);
+    }
+
     // remembers the game as it is right now as the place to restart from
     private void saveCheckpoint() {
         checkpoint = Checkpoint.capture(map, player, flagManager);
@@ -421,7 +434,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         map.setHotbarUI(checkpoint.copyHotbar());
         map.setUI(checkpoint.copyJournal());
 
-        player = new DeanPlayer(checkpoint.getPlayerX(), checkpoint.getPlayerY());
+        player = createPlayer(checkpoint.getPlayerX(), checkpoint.getPlayerY());
         player.setMap(map);
         player.setFacingDirection(checkpoint.getFacingDirection());
         player.grantInvincibility(RESTART_INVINCIBLE_FRAMES);
@@ -594,6 +607,11 @@ public class PlayLevelScreen extends Screen implements GameListener {
             }
         }
 
+        // going through the golden door turns Dean into Grace: the second level is played as her
+        if (isPlayingAsGrace() != (player instanceof GracePlayer)) {
+            player = createPlayer(player.getX(), player.getY());
+        }
+
         // Preserve shared game state.
         pendingMap.setFlagManager(flagManager);
         pendingMap.setHotbarUI(map.getHotbarUI());
@@ -682,6 +700,11 @@ public class PlayLevelScreen extends Screen implements GameListener {
             if (boss != null && !boss.isDefeated()) {
                 saveCheckpoint();
             }
+        }
+        // climbing up into the house after Chapter 1 is a checkpoint too, the first time only
+        else if (map instanceof HouseEntranceHallMap && !flagManager.isFlagSet(HouseEntranceHallMap.REACHED_FLAG)) {
+            flagManager.addFlag(HouseEntranceHallMap.REACHED_FLAG, true);
+            saveCheckpoint();
         }
     }
 

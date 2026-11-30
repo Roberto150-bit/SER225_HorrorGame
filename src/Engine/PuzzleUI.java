@@ -12,7 +12,6 @@ import java.awt.Font;
 import java.awt.image.BufferedImage;
 
 public class PuzzleUI {
-    
     private boolean isOpen = false;
     private boolean solved = false;
 
@@ -25,7 +24,7 @@ public class PuzzleUI {
     // Spirit Mirror completion animation.
     private long mirrorSolvedAt = -1L;
 
-    private static final long MIRROR_REVEAL_MS = 2000;
+    private static final long MIRROR_REVEAL_MS = 250;
     private static final long MIRROR_FADE_MS = 600;
 
     private BufferedImage backgroundImage;
@@ -184,7 +183,6 @@ public class PuzzleUI {
         }
        
         if (Mouse.isLeftClicked()) {
-
             int mouseX = Mouse.getMouseX();
             int mouseY = Mouse.getMouseY();
 
@@ -203,7 +201,6 @@ public class PuzzleUI {
 
             // Handle the placeholder when no minigame exists.
             if (controller == null) {
-
                 boolean clickedActivateButton =
                     mouseX >= activateX &&
                     mouseX <= activateX + activateWidth &&
@@ -215,7 +212,6 @@ public class PuzzleUI {
                 }
 
             } else {
-
                 // Forward clicks inside the puzzle window.
                 int margin = 120; // enough to cover the hint box hanging off the corner
 
@@ -237,7 +233,6 @@ public class PuzzleUI {
 
     
     public void draw(GraphicsHandler graphicsHandler) {
-
         if (!isOpen) {
             return;
         }
@@ -338,7 +333,6 @@ public class PuzzleUI {
         }
 
         if (showCompletion) {
-
             java.awt.Graphics2D g =
                 graphicsHandler.getGraphics();
 
@@ -379,13 +373,14 @@ public class PuzzleUI {
 
             // Decorative heading.
             graphicsHandler.drawString(
-                "✦",
+                "---------------",
                 x + 238,
                 panelY + 30,
                 new Font("Serif", Font.BOLD, 22),
                 new Color(200, 170, 110)
             );
 
+            // Puzzle Completed Notifications
             graphicsHandler.drawString(
                 "PUZZLE COMPLETED",
                 x + 113,
@@ -393,7 +388,6 @@ public class PuzzleUI {
                 new Font("Serif", Font.BOLD, 23),
                 new Color(220, 190, 135)
             );
-
             graphicsHandler.drawString(
                 "The seal has been broken.",
                 x + 150,
