@@ -22,7 +22,9 @@ public class EditorMaps {
             add("DungeonSecretRoomMap");
             add("DungeonLibraryMap");
             add("DungeonHallwaySecretDoorRevealedMap");
-            
+            add("HouseEntranceHallMap");
+            add("HouseDenMap");
+            add("HouseStudyMap");
         }};
     }
 
@@ -48,6 +50,12 @@ public class EditorMaps {
                 return new Maps.DungeonLibraryMap();
             case "DungeonHallwaySecretDoorRevealedMap":
                 return new Maps.DungeonHallwaySecretDoorRevealedMap();
+            case "HouseEntranceHallMap":
+                return new Maps.HouseEntranceHallMap();
+            case "HouseDenMap":
+                return new Maps.HouseDenMap();
+            case "HouseStudyMap":
+                return new Maps.HouseStudyMap();
             default:
                 throw new RuntimeException("Unrecognized map name");
         }

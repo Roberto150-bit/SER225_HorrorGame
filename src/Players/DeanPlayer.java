@@ -18,10 +18,16 @@ import java.util.HashMap;
 // sprite sheet rows: 0 AttackPrick, 1 AttackMagic, 2 AttackShoot, 3 AttackSlash, 4 Death, 5 Hit, 6 Jump, 7 Run, 8 Idle,
 // 9 Walk Down, 10 Stand Up (back view), 11 Walk Up
 // the art faces left, so the RIGHT animations are the flipped ones
+// GracePlayer uses these same animations with her own sheet (Grace.png has exactly the same layout)
 public class DeanPlayer extends Player {
 
     public DeanPlayer(float x, float y) {
-        super(new SpriteSheet(ImageLoader.load("Dean.png"), 32, 32), x, y, "STAND_RIGHT");
+        this("Dean.png", x, y);
+    }
+
+    // for a character whose sprite sheet is laid out exactly like Dean.png
+    protected DeanPlayer(String spriteSheetFile, float x, float y) {
+        super(new SpriteSheet(ImageLoader.load(spriteSheetFile), 32, 32), x, y, "STAND_RIGHT");
         walkSpeed = 2.3f;
     }
 
