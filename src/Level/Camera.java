@@ -47,7 +47,7 @@ public class Camera extends Rectangle {
         return zoom;
     }
     
-    // Sets zoom and recalculates how many tiles fit on screen at that zoom level ---------------------------------
+    // Sets zoom and recalculates how many tiles fit on screen at that zoom level 
     public void setZoom(float zoom) {
         this.zoom = zoom;
 

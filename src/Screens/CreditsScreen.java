@@ -23,6 +23,12 @@ public class CreditsScreen extends Screen {
     protected SpriteFont hernestCredit;
     protected SpriteFont laurenCredit;
     protected SpriteFont robertoCredit;
+    protected SpriteFont paulCredit;
+    protected SpriteFont griffin2Credit;
+    protected SpriteFont storyCredit;
+
+
+
     // CC-BY-4.0 requires crediting the 3D models used in the jumpscares
     protected SpriteFont specimenCredit;
     protected SpriteFont specimenLicense;
@@ -54,6 +60,10 @@ public class CreditsScreen extends Screen {
             hernestCredit = new SpriteFont("Hernest", 360, 175, secretSolver, Color.white);
             laurenCredit = new SpriteFont("Lauren", 360, 225, secretSolver, Color.white);
             robertoCredit = new SpriteFont("Roberto", 360, 275, secretSolver, Color.white);
+            storyCredit = new SpriteFont("Story Developed by", 360, 325, secretSolver, Color.white);
+            paulCredit = new SpriteFont("Paul", 350, 375, secretSolver, Color.white);
+            griffin2Credit = new SpriteFont("Griffin", 350, 425, secretSolver, Color.white);
+
             Font smallFont = new Font("Arial", Font.PLAIN, 14);
             specimenCredit = new SpriteFont("\"Specimen 11 Rig\" (sketchfab.com/3d-models/specimen-11-rig-d4543214b37e4c6e9ef5526844c377de)", 20, 340, smallFont, Color.lightGray);
             specimenLicense = new SpriteFont("by NO DONT EAT ME CASEOH (Ferris wheel), licensed under CC-BY-4.0", 20, 358, smallFont, Color.lightGray);
@@ -92,6 +102,9 @@ public class CreditsScreen extends Screen {
         hernestCredit.draw(graphicsHandler);
         laurenCredit.draw(graphicsHandler);
         robertoCredit.draw(graphicsHandler);
+        storyCredit.draw(graphicsHandler);
+        paulCredit.draw(graphicsHandler);
+        griffin2Credit.draw(graphicsHandler);
         specimenCredit.draw(graphicsHandler);
         specimenLicense.draw(graphicsHandler);
         tallFigureCredit.draw(graphicsHandler);

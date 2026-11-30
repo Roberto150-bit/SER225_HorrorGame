@@ -128,8 +128,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
         flagManager = new FlagManager();
         flagManager.addFlag("hasLostBall", false);
         flagManager.addFlag("HasEnteredRoom", false);
-        // define/setup map -------------------------------------------------------------------------------
-        //map = new TestMap();
 
         // a new game starts with every door locked again and a new code for the final seal
         PuzzleManager.reset();
@@ -165,9 +163,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
         lastSafePlayerY = player.getY();
 
         map.setPlayer(player);
-
-        // let pieces of map know which button to listen for as the "interact" button
-        //map.getTextbox().setInteractKey(player.getInteractKey()); //--------------------------------------------------------------
 
         // add this screen as a "game listener" so other areas of the game that don't normally have direct access to it (such as scripts) can "signal" to have it do something
         // this is used in the "onWin" method -- a script signals to this class that the game has been won by calling its "onWin" method
@@ -207,10 +202,13 @@ public class PlayLevelScreen extends Screen implements GameListener {
             // if level is "running" update player and map to keep game logic for the platformer level going
             case RUNNING:
                 if (escPressed() && transitionPhase == TransitionPhase.NONE) {
-                    pauseGame();
-                    break;
-                }
-                // everything freezes while a jumpscare is on screen
+                    if (map.isBookOpen()) {
+                        map.setBookOpen(false); // ESC closes the book only
+                    } else {
+                        pauseGame();
+                        break;
+                    }
+                }// everything freezes while a jumpscare is on screen
                 if (Jumpscare.isPlaying()) {
                     Jumpscare.update();
                     // jumpscares only play on death, so cut straight from the creature's face to the lose screen

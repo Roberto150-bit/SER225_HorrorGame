@@ -11,7 +11,7 @@ import NPCs.Dinosaur;
 import NPCs.Walrus;
 import Scripts.DoorScript;
 import Scripts.NoteScript;
-import Scripts.SimpleTextScript; //---------------------------------------------
+import Scripts.SimpleTextScript; 
 import Scripts.TestMap.*;
 import Tilesets.CommonTileset;
 import Utils.Direction;
@@ -33,20 +33,15 @@ public class TestMap extends Map {
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
 
-        // PuzzleObject puzzleObject = new PuzzleObject(getMapTile(2, 7).getLocation());// --------------------------------
-        NoteObject noteObject = new NoteObject(getMapTile(4, 7).getLocation());// --------------------------------
+        NoteObject noteObject = new NoteObject(getMapTile(4, 7).getLocation());
         noteObject.setIsUncollidable(true);
 
         BufferedImage noteItemImage = ImageLoader.load("Note.png");
         noteObject.setInteractScript(new NoteScript(1));
-        // puzzleObject.setInteractScript(new PuzzleScript());
-        // enhancedMapTiles.add(puzzleObject);
         enhancedMapTiles.add(noteObject);
 
         // temporary: cellar door leading back to the basement's left door, for testing map transitions
         CellarDoor cellarDoor = new CellarDoor(getMapTile(22, 19).getLocation());
-        // cellarDoor.setInteractScript(new DoorScript(() -> new BasementMap(), 1, 7, Direction.RIGHT));
-        // leads back down into the secret room, just inside its doorway
         cellarDoor.setInteractScript(new DoorScript(
                 () -> new DungeonSecretRoomMap(), 4, 9, Direction.UP, "openingDoor.wav"));
         enhancedMapTiles.add(cellarDoor);
