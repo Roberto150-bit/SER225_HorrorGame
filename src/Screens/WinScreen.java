@@ -13,9 +13,9 @@ public class WinScreen extends Screen {
 
     private static final String TITLE = "CHAPTER 1 COMPLETE";
     private static final String[] CLOSING_LINES = {
-        "Dean survived the night beneath the house.",
-        "But the Tenant is still awake, and Mara is still waiting.",
-        "Dean's story continues..."
+        "Dean's night beneath the house is over.",
+        "But the house isn't finished with Grace.",
+        "Grace's story begins..."
     };
 
     private static final Font TITLE_FONT = new Font("Serif", Font.BOLD, 44);
