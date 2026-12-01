@@ -103,6 +103,12 @@ public class PuzzleUI {
             );
         }
 
+        if (config.getPuzzleType() == PuzzleId.PUPPET_DANCES) {
+            backgroundImage = PuzzleAssets.get(
+                "PuppetDances/puppet_dances_panel.png"
+            );
+        }
+
         // Check whether this specific puzzle was solved before.
         alreadyCompleted = PuzzleManager.isCompleted(
             config.getInstanceId()

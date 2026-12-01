@@ -42,6 +42,12 @@ public class BasementMap extends Map {
         enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 9, 6, "test_jukebox_circles_medium", PuzzleId.JUKEBOX_CIRCLES, PuzzleDifficulty.MEDIUM));
         enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 10, 6, "test_jukebox_circles_hard", PuzzleId.JUKEBOX_CIRCLES, PuzzleDifficulty.HARD));
 
+        // TEMPORARY, for testing: one Puppet Dances puzzle per difficulty along the top of the room (easy, medium, hard
+        // from left to right; stand below one and face up). They don't unlock anything. Remove these when the puzzle moves to Chapter 2.
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 5, 2, "test_puppet_dances_easy", PuzzleId.PUPPET_DANCES, PuzzleDifficulty.EASY));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 6, 2, "test_puppet_dances_medium", PuzzleId.PUPPET_DANCES, PuzzleDifficulty.MEDIUM));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 7, 2, "test_puppet_dances_hard", PuzzleId.PUPPET_DANCES, PuzzleDifficulty.HARD));
+
         return enhancedMapTiles;
     }
 

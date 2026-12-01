@@ -171,6 +171,9 @@ public class PuzzleObject extends EnhancedMapTile {
             case JUKEBOX_CIRCLES:
                 return "Puzzles/JukeboxCircles/PuzzleJukebox.png";
 
+            case PUPPET_DANCES:
+                return "Puzzles/PuppetDances/PuzzleTheater.png";
+
             default:
                 throw new IllegalArgumentException(
                     "Unsupported puzzle type: " + config.getPuzzleType()

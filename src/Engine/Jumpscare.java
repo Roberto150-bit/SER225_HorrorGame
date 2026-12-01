@@ -22,7 +22,11 @@ public class Jumpscare {
         GHOST("WendigoScareApproach.png", "WendigoScareFace.png", "ghostScream.wav", new Color(230, 235, 255), "WendigoGrab", 7),
         CREEPER("WendigoScareApproach.png", "WendigoScareFace.png", "creeperScream.wav", new Color(170, 0, 0), "WendigoGrab", 7),
         // the Jukebox Circles puzzle, when its song runs out (the player doesn't die)
-        CLOWN("ClownScareApproach.png", "ClownScareFace.png", "clownSceam.wav", new Color(200, 0, 0));
+        CLOWN("ClownScareApproach.png", "ClownScareFace.png", "clownSceam.wav", new Color(200, 0, 0)),
+        // the Puppet Dances puzzle, when the last string snaps (the player doesn't die)
+        // no sound of its own: the puzzle starts puppetScream.wav as the puppet begins to dance, so the screaming
+        // runs through the dance, the glimpse and the face instead of starting late at the face
+        PUPPET("PuppetScareApproach.png", "PuppetScareFace.png", null, new Color(200, 0, 0));
 
         private final String approachImageFile;
         private final String faceImageFile;
@@ -99,7 +103,9 @@ public class Jumpscare {
         }
         // the scream starts as it grabs (or as the face appears, for creatures that don't grab)
         if (timer == APPROACH_FRAMES) {
-            SoundPlayer.play(current.soundFile);
+            if (current.soundFile != null) {
+                SoundPlayer.play(current.soundFile);
+            }
         }
         timer++;
         if (timer >= APPROACH_FRAMES + current.grabFrames() + FACE_FRAMES) {
