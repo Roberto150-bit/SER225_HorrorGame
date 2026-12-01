@@ -1,14 +1,13 @@
 package MapEditor;
 
 import Engine.Config;
-
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import javax.imageio.ImageIO;
 
 // Turns a picture of a whole room (e.g. a PNG exported from deepnight's RPG Map editor, https://deepnight.net/tools/rpg-map/)
 // into the two files a RoomTileset map uses:
