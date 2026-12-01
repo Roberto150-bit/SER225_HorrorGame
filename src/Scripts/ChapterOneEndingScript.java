@@ -11,16 +11,17 @@ import ScriptActions.UnlockPlayerScriptAction;
 import java.util.ArrayList;
 
 // Plays after the Necromancer is defeated: a few closing lines, then the "Chapter 1 Complete" card.
-// The game doesn't end there: the player can carry on from the Necromancer's room.
+// While it plays, a golden door appears in the left wall of the room (see GoldenDoor).
+// The game doesn't end there: the player carries on from the Necromancer's room, and going through the golden door
+// turns Dean into Grace and starts the second level (GoldenDoorScript has the rest of this scene).
 // The dialogue lives in ENDING_LINES so the story can be edited in one place.
 public class ChapterOneEndingScript extends Script {
 
     public static final String[] ENDING_LINES = {
         "(The Necromancer crumbles to ash.\nThe cold in the room finally lifts.)",
         "DEAN: Whatever you were...\nyou won't hurt anyone else.",
-        "(Somewhere above, the floorboards creak.\nThe Tenant is still awake.)",
-        "DEAN: Hold on, Mara.\nI'm getting out of here.",
-        "(Dean closes his hand around the locket.\nWhatever waits beyond this room, he's ready.)"
+        "(Light seeps through a crack in the wall.\nA door takes shape, edged in warm gold.)",
+        "(It's warm. Somehow it feels like\nit's been waiting for him.)"
     };
 
     @Override

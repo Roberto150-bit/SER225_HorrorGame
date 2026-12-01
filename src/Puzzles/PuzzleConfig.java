@@ -2,7 +2,7 @@
 package Puzzles;
 
 public class PuzzleConfig {
-
+    
     private final String instanceId;
     private final PuzzleId puzzleType;
     private final PuzzleDifficulty difficulty;

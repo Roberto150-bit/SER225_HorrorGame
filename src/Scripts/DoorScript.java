@@ -25,13 +25,14 @@ import Utils.Direction;
 //     new DoorScript(...).lockedUntil(() -> bossIsDefeated(), () -> "The door won't open.")
 // a door can have several locks; the first one still closed gives its message
 public class DoorScript extends Script {
+    private static final String DEFAULT_OPENING_SOUND = "openingDoor.wav";
+
     protected KeyLocker keyLocker = new KeyLocker();
     protected Supplier<Map> destinationMap;
     protected int spawnTileX, spawnTileY;
     protected Direction facingDirection;
     protected Key OPEN_DOOR = Key.E;
     // played whenever a door actually opens (not when it's locked)
-    public static final String DEFAULT_OPENING_SOUND = "openingDoor.wav";
     private String openingSound;
 
     // a condition that has to be true before the door opens, and what the player is told while it isn't
@@ -57,7 +58,7 @@ public class DoorScript extends Script {
         this.spawnTileX = spawnTileX;
         this.spawnTileY = spawnTileY;
         this.facingDirection = facingDirection;
-        this.openingSound = openingSound != null ? openingSound : DEFAULT_OPENING_SOUND;
+        this.openingSound = openingSound == null ? DEFAULT_OPENING_SOUND : openingSound;
     }
 
     // keeps the door locked, showing lockedMessage, until the given puzzle has been solved

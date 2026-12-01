@@ -2,11 +2,13 @@ package Maps;
 
 import Enemies.CreepyStickEnemy;
 import Enemies.NecromancerBoss;
+import EnhancedMapTiles.GoldenDoor;
 import EnhancedMapTiles.RitualFire;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.MapTile;
 import Scripts.DoorScript;
+import Scripts.GoldenDoorScript;
 import Tilesets.DungeonSecretRoomTileset;
 import Utils.Direction;
 import Utils.Point;
@@ -15,7 +17,8 @@ import java.util.ArrayList;
 // The Necromancer's ritual chamber, behind the great door: the boss fight that ends Chapter 1.
 // The Necromancer waits on the dais at the top of the room between two tall servants, lit by eight ritual candles.
 // Stepping onto the ritual circle (or attacking) wakes it: the door seals behind the player, it speaks, and the fight begins.
-// The door opens again once it's destroyed.
+// The door opens again once it's destroyed, and a golden door appears in the left wall: going through it
+// turns Dean into Grace and starts the second level in the house (see GoldenDoorScript). There's no way back down.
 public class DungeonSecretRoomMap extends Map {
 
     private static final int BOSS_ID = 800;
@@ -27,6 +30,8 @@ public class DungeonSecretRoomMap extends Map {
     private static final int[][] GUARD_TILES = {{1, 5}, {7, 5}};
     // crossing into this row (the bottom edge of the ritual circle) wakes the Necromancer
     private static final int AWAKEN_ROW = 7;
+    // the wall tile the golden door appears in once the Necromancer is destroyed (stand beside it at (1, 5) and press E)
+    private static final int GOLDEN_DOOR_TILE_X = 0, GOLDEN_DOOR_TILE_Y = 5;
 
     // light: the candles let the player see further than in the rest of the dungeon, more once the ritual fire flares
     private static final float DORMANT_LIGHT_RADIUS = 300;
@@ -53,11 +58,29 @@ public class DungeonSecretRoomMap extends Map {
         }
         return boss;
     }
-
+    /* 
+    public ArrayList<Trigger> loadTriggers() {
+        ArrayList<Trigger> triggers = new ArrayList<>();
+        Trigger bossTrigger = new Trigger(300, 600, 100, 100, new BossEnterScript(), "HasEnteredRoom");
+        bossTrigger.setExistenceFlag("HasEnteredRoom");
+        triggers.add(bossTrigger);
+        return triggers;
+    }
+    */
     @Override
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
         enhancedMapTiles.add(new RitualFire(getOrCreateBoss()));
+
+        // the golden door is set into the left wall, halfway down the room (where the wall's inner edge is,
+        // 21px into the tile in SecretRoomTileset.png), facing into the room
+        MapTile wall = getMapTile(GOLDEN_DOOR_TILE_X, GOLDEN_DOOR_TILE_Y);
+        float tileSize = getTileset().getScaledSpriteWidth();
+        float wallInnerEdge = 21 * tileSize / 32f;
+        enhancedMapTiles.add(new GoldenDoor(
+                new Point(wall.getX() + wallInnerEdge - GoldenDoor.WIDTH, wall.getY() + (tileSize - GoldenDoor.HEIGHT) / 2f),
+                getOrCreateBoss(),
+                new GoldenDoorScript()));
         return enhancedMapTiles;
     }
 

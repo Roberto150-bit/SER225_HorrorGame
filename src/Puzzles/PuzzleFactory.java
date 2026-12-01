@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 public class PuzzleFactory {
-
+    
     // Associates each puzzle type with its creation method.
     private static final Map<PuzzleId, Function<PuzzleConfig, PuzzleMinigame>>
             puzzleTypes = new EnumMap<>(PuzzleId.class);

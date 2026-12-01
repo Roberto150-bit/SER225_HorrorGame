@@ -18,9 +18,12 @@ import Level.*;
 import Lighting.DarknessManager;
 import Maps.BasementMap;
 import Maps.DungeonSecretRoomMap;
+import Maps.HouseEntranceHallMap;
 import Players.DeanPlayer;
+import Players.GracePlayer;
 import Puzzles.PuzzleManager;
-import Scripts.ValeIntroScript;
+import Scripts.GoldenDoorScript;
+import Scripts.DungeonMap.ValeIntroScript;
 import Utils.Direction;
 import Utils.Point;
 import java.awt.Color;
@@ -31,6 +34,7 @@ import java.util.HashSet;
 
 // This class is for when the RPG game is actually being played
 public class PlayLevelScreen extends Screen implements GameListener {
+    private static final String GAMEPLAY_MUSIC = "Resources/Audios/Music/FirstBackgroundMusic.wav";
     // music for each situation, with volumes picked so the music sits under the sound effects
     // (the exploration track is mastered much louder than the others, so it plays quieter)
     private static final String EXPLORATION_MUSIC = "Resources/Audios/Music/FirstBackgroundMusic.wav";
@@ -126,12 +130,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         // setup state
         flagManager = new FlagManager();
         flagManager.addFlag("hasLostBall", false);
-        flagManager.addFlag("hasTalkedToWalrus", false);
-        flagManager.addFlag("hasTalkedToDinosaur", false);
-        flagManager.addFlag("hasFoundBall", false);
-
-        // define/setup map -------------------------------------------------------------------------------
-        //map = new TestMap();
+        flagManager.addFlag("HasEnteredRoom", false);
 
         // a new game starts with every door locked again and a new code for the final seal
         PuzzleManager.reset();
@@ -146,6 +145,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         Player.setHealth(Player.MAX_HEALTH);
 
         map = new BasementMap();
+        MusicManager.play(GAMEPLAY_MUSIC, 1.6f, true);
 
         loadedRooms.clear();
         preloadedRooms.clear();
@@ -158,7 +158,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
         // setup player
         // player = new Cat(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
-        player = new DeanPlayer(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
+        player = createPlayer(map.getPlayerStartPosition().x, map.getPlayerStartPosition().y);
         player.setMap(map);
         playLevelScreenState = PlayLevelScreenState.RUNNING;
         player.setFacingDirection(Direction.LEFT);
@@ -166,9 +166,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
         lastSafePlayerY = player.getY();
 
         map.setPlayer(player);
-
-        // let pieces of map know which button to listen for as the "interact" button
-        //map.getTextbox().setInteractKey(player.getInteractKey()); //--------------------------------------------------------------
 
         // add this screen as a "game listener" so other areas of the game that don't normally have direct access to it (such as scripts) can "signal" to have it do something
         // this is used in the "onWin" method -- a script signals to this class that the game has been won by calling its "onWin" method
@@ -208,10 +205,13 @@ public class PlayLevelScreen extends Screen implements GameListener {
             // if level is "running" update player and map to keep game logic for the platformer level going
             case RUNNING:
                 if (escPressed() && transitionPhase == TransitionPhase.NONE) {
-                    pauseGame();
-                    break;
-                }
-                // everything freezes while a jumpscare is on screen
+                    if (map.isBookOpen()) {
+                        map.setBookOpen(false); // ESC closes the book only
+                    } else {
+                        pauseGame();
+                        break;
+                    }
+                }// everything freezes while a jumpscare is on screen
                 if (Jumpscare.isPlaying()) {
                     Jumpscare.update();
                     // jumpscares only play on death, so cut straight from the creature's face to the lose screen
@@ -292,6 +292,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
     public void resumeGame() {
         playLevelScreenState = PlayLevelScreenState.RUNNING;
 
+        // Restore gameplay music after returning from the main menu.
+        updateMusic();
+
         // puzzles use the mouse, so only hide the cursor if one isn't open
         if (!map.getPuzzleUI().isOpen()) {
             Mouse.hideCursor();
@@ -303,49 +306,67 @@ public class PlayLevelScreen extends Screen implements GameListener {
         if (map == null || player == null) {
             return;
         }
-        String track;
-        float volume;
-        switch (playLevelScreenState) {
-            case LEVEL_COMPLETED:
-                track = ENDING_MUSIC;
-                volume = ENDING_VOLUME;
-                break;
-            case RUNNING:
-                NecromancerBoss boss = getBoss();
-                if (map instanceof DungeonSecretRoomMap && flagManager.isFlagSet(DungeonSecretRoomMap.CHAPTER_COMPLETE_FLAG)) {
-                    // the quiet after Chapter 1, while the player looks around the Necromancer's room
-                    track = ENDING_MUSIC;
-                    volume = ENDING_VOLUME;
-                } else if (boss != null && boss.isDefeated()) {
-                    // the encounter is over: the boss music stops for the closing dialogue
-                    track = null;
-                    volume = 0;
-                } else if (boss != null && boss.isAwake()) {
-                    track = BOSS_MUSIC;
-                    volume = BOSS_VOLUME;
-                } else if (boss != null) {
-                    track = BOSS_ROOM_AMBIENCE;
-                    volume = BOSS_ROOM_AMBIENCE_VOLUME;
-                } else if (isGhostNearby()) {
-                    track = GHOST_CHASE_MUSIC;
-                    volume = GHOST_CHASE_VOLUME;
-                } else {
-                    track = EXPLORATION_MUSIC;
-                    volume = EXPLORATION_VOLUME;
-                }
-                break;
-            default:
-                // paused or dead: leave the music as it is
-                return;
+
+        if (playLevelScreenState == PlayLevelScreenState.PAUSED || playLevelScreenState == PlayLevelScreenState.LOSE) {
+            return;
         }
 
-        if (track == null) {
-            if (MusicManager.getCurrentFile() != null) {
+        String targetTrack = getRoomMusic();
+        String currentTrack = MusicManager.getCurrentFile();
+        if (targetTrack == null) {
+            if (currentTrack != null) {
                 MusicManager.stop();
             }
-        } else if (!track.equals(MusicManager.getCurrentFile())) {
-            MusicManager.play(track, volume, true);
+        } else if (!targetTrack.equals(currentTrack)) {
+            MusicManager.play(targetTrack, getRoomMusicVolume(targetTrack), true);
         }
+    }
+
+    private String getRoomMusic() {
+        switch (playLevelScreenState) {
+            case LEVEL_COMPLETED:
+                return ENDING_MUSIC;
+            case RUNNING:
+                break;
+            default:
+                return null;
+        }
+
+        if (map instanceof DungeonSecretRoomMap && flagManager.isFlagSet(DungeonSecretRoomMap.CHAPTER_COMPLETE_FLAG)) {
+            // the quiet after Chapter 1, while the player looks around the Necromancer's room
+            return ENDING_MUSIC;
+        }
+
+        if (isGhostNearby()) {
+            return GHOST_CHASE_MUSIC;
+        }
+
+        NecromancerBoss boss = getBoss();
+        if (boss != null && boss.isDefeated()) {
+            // the encounter is over: the boss music stops for the closing dialogue
+            return null;
+        } else if (boss != null && boss.isAwake()) {
+            return BOSS_MUSIC;
+        } else if (boss != null) {
+            return BOSS_ROOM_AMBIENCE;
+        } else {
+            return EXPLORATION_MUSIC;
+        }
+    }
+
+    private float getRoomMusicVolume(String track) {
+        if (ENDING_MUSIC.equals(track)) {
+            return ENDING_VOLUME;
+        } else if (GHOST_CHASE_MUSIC.equals(track)) {
+            return GHOST_CHASE_VOLUME;
+        } else if (BOSS_MUSIC.equals(track)) {
+            return BOSS_VOLUME;
+        } else if (BOSS_ROOM_AMBIENCE.equals(track)) {
+            return BOSS_ROOM_AMBIENCE_VOLUME;
+        } else if (EXPLORATION_MUSIC.equals(track)) {
+            return EXPLORATION_VOLUME;
+        }
+        throw new IllegalArgumentException("Unknown room music track: " + track);
     }
 
     private boolean isGhostNearby() {
@@ -365,6 +386,16 @@ public class PlayLevelScreen extends Screen implements GameListener {
             }
         }
         return null;
+    }
+
+    // Dean plays the first level; once he has gone through the golden door the game is played as Grace
+    // (the flag is kept in checkpoints, so restarting brings back whichever of them it was)
+    private boolean isPlayingAsGrace() {
+        return flagManager.isFlagSet(GoldenDoorScript.PLAYING_AS_GRACE);
+    }
+
+    private Player createPlayer(float x, float y) {
+        return isPlayingAsGrace() ? new GracePlayer(x, y) : new DeanPlayer(x, y);
     }
 
     // remembers the game as it is right now as the place to restart from
@@ -403,7 +434,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         map.setHotbarUI(checkpoint.copyHotbar());
         map.setUI(checkpoint.copyJournal());
 
-        player = new DeanPlayer(checkpoint.getPlayerX(), checkpoint.getPlayerY());
+        player = createPlayer(checkpoint.getPlayerX(), checkpoint.getPlayerY());
         player.setMap(map);
         player.setFacingDirection(checkpoint.getFacingDirection());
         player.grantInvincibility(RESTART_INVINCIBLE_FRAMES);
@@ -576,6 +607,11 @@ public class PlayLevelScreen extends Screen implements GameListener {
             }
         }
 
+        // going through the golden door turns Dean into Grace: the second level is played as her
+        if (isPlayingAsGrace() != (player instanceof GracePlayer)) {
+            player = createPlayer(player.getX(), player.getY());
+        }
+
         // Preserve shared game state.
         pendingMap.setFlagManager(flagManager);
         pendingMap.setHotbarUI(map.getHotbarUI());
@@ -664,6 +700,11 @@ public class PlayLevelScreen extends Screen implements GameListener {
             if (boss != null && !boss.isDefeated()) {
                 saveCheckpoint();
             }
+        }
+        // climbing up into the house after Chapter 1 is a checkpoint too, the first time only
+        else if (map instanceof HouseEntranceHallMap && !flagManager.isFlagSet(HouseEntranceHallMap.REACHED_FLAG)) {
+            flagManager.addFlag(HouseEntranceHallMap.REACHED_FLAG, true);
+            saveCheckpoint();
         }
     }
 
