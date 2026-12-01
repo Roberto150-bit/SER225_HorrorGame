@@ -47,8 +47,8 @@ public class HouseEntranceHallMap extends Map {
 
         // the door off the gallery at the top of the stairs
         // there's no upstairs map yet: swap this for a DoorScript to it once there is
-        getMapTile(7, 0).setInteractScript(lockedMessage(
-                "Something heavy drags across the floor\non the other side. The door won't budge."));
+        getMapTile(7, 0).setInteractScript(new DoorScript(HouseDiningAreaMap::new,
+                HouseDiningAreaMap.FROM_HALL_X, HouseDiningAreaMap.FROM_HALL_Y, Direction.RIGHT));
     }
 
     // a door that only shows a message, with the lock icon over it like a locked DoorScript

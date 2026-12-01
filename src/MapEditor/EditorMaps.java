@@ -25,6 +25,7 @@ public class EditorMaps {
             add("HouseEntranceHallMap");
             add("HouseDenMap");
             add("HouseStudyMap");
+            add("HouseDiningAreaMap");
         }};
     }
 
@@ -56,6 +57,8 @@ public class EditorMaps {
                 return new Maps.HouseDenMap();
             case "HouseStudyMap":
                 return new Maps.HouseStudyMap();
+            case "HouseDiningAreaMap":
+                return new Maps.HouseDiningAreaMap();
             default:
                 throw new RuntimeException("Unrecognized map name");
         }

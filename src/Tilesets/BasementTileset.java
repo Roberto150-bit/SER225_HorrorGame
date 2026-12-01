@@ -53,7 +53,7 @@ public class BasementTileset extends Tileset {
                 cornerTiles.add(i);
             }
             //Specific tiles here:
-            if (i == 43){
+            if (i == 43 || i == 102 || i == 103 || i == 104 || i == 105) {
                 solidTiles.add(i);
             }
 

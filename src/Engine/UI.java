@@ -176,9 +176,8 @@ public class UI {
     // a filled triangle pointing left or right, faded when there's no page that way
     private void drawArrow(GraphicsHandler graphicsHandler, int x, boolean pointsLeft, boolean enabled) {
         int[] xs = pointsLeft
-                ? new int[] {x + ARROW_SIZE - 6, x + ARROW_SIZE - 6, x + 6}
-                : new int[] {x + 6, x + 6, x + ARROW_SIZE - 6};
-        int[] ys = {ARROW_Y + 5, ARROW_Y + ARROW_SIZE - 5, ARROW_Y + ARROW_SIZE / 2};
+        ? new int[] {x + 6, x + 6, x + ARROW_SIZE - 6}
+        : new int[] {x + ARROW_SIZE - 6, x + ARROW_SIZE - 6, x + 6};        int[] ys = {ARROW_Y + 5, ARROW_Y + ARROW_SIZE - 5, ARROW_Y + ARROW_SIZE / 2};
         graphicsHandler.getGraphics().setColor(enabled ? ARROW_COLOR : ARROW_DISABLED_COLOR);
         graphicsHandler.getGraphics().fillPolygon(xs, ys, 3);
     }
