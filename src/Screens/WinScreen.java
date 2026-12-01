@@ -7,6 +7,7 @@ import java.awt.*;
 // The "Chapter 1 Complete" card, shown over the Necromancer's room after it falls and the closing dialogue plays.
 // The title and closing lines fade in, then the player can continue (and look around, the game carries on from that room)
 // or go back to the main menu.
+// The same card ends Chapter 2 (Grace's story, at the house's front doors) with its own title and lines: see openChapterTwo().
 public class WinScreen extends Screen {
     private static final int CONTINUE = 0;
     private static final int MAIN_MENU = 1;
@@ -18,6 +19,13 @@ public class WinScreen extends Screen {
         "Grace's story begins..."
     };
 
+    private static final String CHAPTER_TWO_TITLE = "CHAPTER 2 COMPLETE";
+    private static final String[] CHAPTER_TWO_CLOSING_LINES = {
+        "Grace's night in the house is over.",
+        "Her crucifix is dark. Her faith is still her own.",
+        "To be continued..."
+    };
+
     private static final Font TITLE_FONT = new Font("Serif", Font.BOLD, 44);
     private static final Font LINE_FONT = new Font("Serif", Font.ITALIC, 20);
     private static final Color TITLE_COLOR = new Color(220, 190, 135);
@@ -27,7 +35,13 @@ public class WinScreen extends Screen {
     private static final int FADE_FRAMES = 60;
     private static final int LINE_DELAY = 70;
     // the title fades in first, then each line LINE_DELAY frames after the one before, then the menu
-    private static final int MENU_DELAY = FADE_FRAMES + LINE_DELAY * (CLOSING_LINES.length - 1) + FADE_FRAMES;
+    private static int menuDelay(String[] lines) {
+        return FADE_FRAMES + LINE_DELAY * (lines.length - 1) + FADE_FRAMES;
+    }
+
+    // which chapter's card is showing
+    private String title = TITLE;
+    private String[] closingLines = CLOSING_LINES;
 
     protected PlayLevelScreen playLevelScreen;
     private final OverlayMenu menu = new OverlayMenu("", TITLE_COLOR, "Continue", "Main Menu");
@@ -50,14 +64,23 @@ public class WinScreen extends Screen {
 
     // called when the chapter ends so the screen starts from the beginning
     public void open() {
+        title = TITLE;
+        closingLines = CLOSING_LINES;
         timer = 0;
         menuOpen = false;
+    }
+
+    // the same card, at the end of Chapter 2
+    public void openChapterTwo() {
+        open();
+        title = CHAPTER_TWO_TITLE;
+        closingLines = CHAPTER_TWO_CLOSING_LINES;
     }
 
     @Override
     public void update() {
         timer++;
-        if (timer < MENU_DELAY) {
+        if (timer < menuDelay(closingLines)) {
             return;
         }
         if (!menuOpen) {
@@ -86,10 +109,10 @@ public class WinScreen extends Screen {
             menu.draw(graphicsHandler);
         }
 
-        drawCentered(graphicsHandler, TITLE, 110, TITLE_FONT, fade(TITLE_COLOR, timer));
-        for (int i = 0; i < CLOSING_LINES.length; i++) {
+        drawCentered(graphicsHandler, title, 110, TITLE_FONT, fade(TITLE_COLOR, timer));
+        for (int i = 0; i < closingLines.length; i++) {
             int lineTimer = timer - FADE_FRAMES - LINE_DELAY * i;
-            drawCentered(graphicsHandler, CLOSING_LINES[i], 170 + i * 32, LINE_FONT, fade(LINE_COLOR, lineTimer));
+            drawCentered(graphicsHandler, closingLines[i], 170 + i * 32, LINE_FONT, fade(LINE_COLOR, lineTimer));
         }
     }
 

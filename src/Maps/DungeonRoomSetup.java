@@ -44,13 +44,26 @@ public class DungeonRoomSetup {
     private static final Random random = new Random();
 
     // puzzles that have to be solved before the hallway's secret door appears
-    private static final int PUZZLES_TO_REVEAL_SECRET_DOOR = 5;
+    // listed by id so puzzles from other chapters (or ones placed for testing) don't count toward it
+    private static final String[] PUZZLES_TO_REVEAL_SECRET_DOOR = {
+        BASEMENT_PUZZLE, CELL_PUZZLE, LIBRARY_PUZZLE, BASIC_ROOM_PUZZLE, WATER_ROOM_PUZZLE
+    };
 
     // the hallway a room's door leads back to: the one with the secret door once all the puzzles are solved
     public static Map hallway() {
-        return PuzzleManager.getCompletedCount() >= PUZZLES_TO_REVEAL_SECRET_DOOR
+        return allSolved(PUZZLES_TO_REVEAL_SECRET_DOOR)
                 ? new DungeonHallwaySecretDoorRevealedMap()
                 : new DungeonHallwayMap();
+    }
+
+    // true once every puzzle in the list has been solved
+    private static boolean allSolved(String[] puzzleIds) {
+        for (String puzzleId : puzzleIds) {
+            if (!PuzzleManager.isCompleted(puzzleId)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // a puzzle the player interacts with (E) on the given tile, drawn with that puzzle type's sprite

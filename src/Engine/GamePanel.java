@@ -39,6 +39,7 @@ public class GamePanel extends JPanel {
 
 		// attaches Keyboard class's keyListener to this JPanel
 		this.addKeyListener(Keyboard.getKeyListener());
+		this.setFocusTraversalKeysEnabled(false); // lets Tab reach the KeyListener instead of being used for focus traversal
 
 		/*---------MOUSE UPDATE----------- */
 		// adding Mouse class's mouseListener to this JPanel
@@ -129,8 +130,6 @@ public class GamePanel extends JPanel {
 	public void draw() {		// Renderer	
 		// draw current game state
 		screenManager.draw(graphicsHandler);
-		// draw UI elements
-		//ui.draw(graphicsHandler.getGraphics());    //Draw UI -----------------------------------------------------
 
 		// if game is paused, draw pause gfx over Screen gfx
 		if (isGamePaused) {

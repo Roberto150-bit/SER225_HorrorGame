@@ -59,6 +59,8 @@ public class MenuScreen extends Screen {
         keyPressTimer = 0;
         menuItemSelected = -1;
         keyLocker.lockKey(Key.SPACE);
+        keyLocker.lockKey(Key.ENTER);
+        //keyLocker.lockKey(Key.ESC);
 
         // Play music here
         MusicManager.play("Resources/Audios/Music/BackgroundHorror.wav", 0.6f, true);
@@ -114,7 +116,10 @@ public class MenuScreen extends Screen {
         if (Keyboard.isKeyUp(Key.SPACE)) {
             keyLocker.unlockKey(Key.SPACE);
         }
-        if (!keyLocker.isKeyLocked(Key.SPACE) && Keyboard.isKeyDown(Key.SPACE)) {
+        if (Keyboard.isKeyUp(Key.ENTER)) {
+            keyLocker.unlockKey(Key.ENTER);
+        }
+        if ((!keyLocker.isKeyLocked(Key.SPACE) && Keyboard.isKeyDown(Key.SPACE)) || (!keyLocker.isKeyLocked(Key.ENTER) && Keyboard.isKeyDown(Key.ENTER))) {
             menuItemSelected = currentMenuItemHovered;
             if (menuItemSelected == 0) {
                 MusicManager.stop();

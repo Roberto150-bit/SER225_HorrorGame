@@ -47,7 +47,7 @@ public class Camera extends Rectangle {
         return zoom;
     }
     
-    // Sets zoom and recalculates how many tiles fit on screen at that zoom level ---------------------------------
+    // Sets zoom and recalculates how many tiles fit on screen at that zoom level 
     public void setZoom(float zoom) {
         this.zoom = zoom;
 
@@ -220,8 +220,14 @@ public class Camera extends Rectangle {
             }
         }
 
+        // things lying on the floor first, so the rest are drawn on top of them
         for (EnhancedMapTile enhancedMapTile : activeEnhancedMapTiles) {
-            if (containsDraw(enhancedMapTile)) {
+            if (enhancedMapTile.isOnFloor() && containsDraw(enhancedMapTile)) {
+                enhancedMapTile.drawBottomLayer(graphicsHandler);
+            }
+        }
+        for (EnhancedMapTile enhancedMapTile : activeEnhancedMapTiles) {
+            if (!enhancedMapTile.isOnFloor() && containsDraw(enhancedMapTile)) {
                 enhancedMapTile.drawBottomLayer(graphicsHandler);
             }
         }

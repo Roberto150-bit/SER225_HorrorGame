@@ -19,7 +19,9 @@ import javax.imageio.ImageIO;
 public class Book {
     private BufferedImage image;
     private boolean isActive = false;
-    private Key interactKey = Key.C; // key to interact with the book
+    private Key interactKey = Key.J; // key to interact with the book
+    private Key interactKey2 = Key.TAB; // key to interact with
+    private Key closeKey = Key.ESC; // key to close the book
     private KeyLocker keyLocker = new KeyLocker();
 
     //Frame stuff
@@ -76,13 +78,31 @@ public class Book {
 
     // canToggle is false while something else (like a puzzle) is on screen, so the journal can't open on top of it
     public void update(boolean canToggle) {
-        if (canToggle && Keyboard.isKeyDown(interactKey) && !keyLocker.isKeyLocked(interactKey)) {
+        if ((canToggle && Keyboard.isKeyDown(interactKey) && !keyLocker.isKeyLocked(interactKey))) {
             keyLocker.lockKey(interactKey);
             isActive = !isActive; // toggle open/closed
             SoundPlayer.play("bookOpening.wav");
         }
         else if (Keyboard.isKeyUp(interactKey)) {
             keyLocker.unlockKey(interactKey);
+        }
+
+        if (canToggle && Keyboard.isKeyDown(interactKey2) && !keyLocker.isKeyLocked(interactKey2)) {
+            keyLocker.lockKey(interactKey2);
+            isActive = !isActive; // toggle open/closed
+            SoundPlayer.play("bookOpening.wav");
+        }
+        else if (Keyboard.isKeyUp(interactKey2)) {
+            keyLocker.unlockKey(interactKey2);
+        }
+
+        if (canToggle && Keyboard.isKeyDown(closeKey) && !keyLocker.isKeyLocked(closeKey)) {
+            keyLocker.lockKey(closeKey);
+            isActive = false; // close the book
+            SoundPlayer.play("bookClosing.wav");
+        }
+        else if (Keyboard.isKeyUp(closeKey)) {
+            keyLocker.unlockKey(closeKey);
         }
 
         if (isActive && !playOrder.isEmpty()) {

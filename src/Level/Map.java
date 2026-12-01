@@ -138,9 +138,9 @@ public abstract class Map {
         this.camera = new Camera(0, 0, tileset.getScaledSpriteWidth(), tileset.getScaledSpriteHeight(), this);
         this.textbox = new Textbox(this);
         this.puzzleUI = new PuzzleUI();
-        this.book = new Book();  // ----------------------------------------------------------------------------------
-        this.ui = new UI(); // ----------------------------------------------------------------------------------
-        this.hotbarUI = new HotbarUI(); // ----------------------------------------------------------------------------------
+        this.book = new Book();  
+        this.ui = new UI();
+        this.hotbarUI = new HotbarUI(); 
     }
 
     // reads in a map file to create the map's tilemap
@@ -548,7 +548,7 @@ public abstract class Map {
         if (textbox.isActive()) {
             textbox.update();
         }
-        // ------------------------------------------------------------------------------
+        
         puzzleUI.update(); //Updates puzzle state
         // The journal cannot open while a puzzle or dialogue is active.
         if (textbox.isActive() && book.isActive()) {

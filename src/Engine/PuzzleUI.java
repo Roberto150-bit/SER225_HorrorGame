@@ -97,6 +97,36 @@ public class PuzzleUI {
             );
         }
 
+        if (config.getPuzzleType() == PuzzleId.JUKEBOX_CIRCLES) {
+            backgroundImage = PuzzleAssets.get(
+                "JukeboxCircles/jukebox_circles_panel.png"
+            );
+        }
+
+        if (config.getPuzzleType() == PuzzleId.PUPPET_DANCES) {
+            backgroundImage = PuzzleAssets.get(
+                "PuppetDances/puppet_dances_panel.png"
+            );
+        }
+
+        if (config.getPuzzleType() == PuzzleId.STAINED_GLASS) {
+            backgroundImage = PuzzleAssets.get(
+                "StainedGlass/stained_glass_panel.png"
+            );
+        }
+
+        if (config.getPuzzleType() == PuzzleId.MUSIC_BOX) {
+            backgroundImage = PuzzleAssets.get(
+                "MusicBox/music_box_panel.png"
+            );
+        }
+
+        if (config.getPuzzleType() == PuzzleId.CONFESSION_BOOTH) {
+            backgroundImage = PuzzleAssets.get(
+                "ConfessionBooth/confession_booth_panel.png"
+            );
+        }
+
         // Check whether this specific puzzle was solved before.
         alreadyCompleted = PuzzleManager.isCompleted(
             config.getInstanceId()

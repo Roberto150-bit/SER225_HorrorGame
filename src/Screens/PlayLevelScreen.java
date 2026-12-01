@@ -131,8 +131,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
         flagManager = new FlagManager();
         flagManager.addFlag("hasLostBall", false);
         flagManager.addFlag("HasEnteredRoom", false);
-        // define/setup map -------------------------------------------------------------------------------
-        //map = new TestMap();
 
         // a new game starts with every door locked again and a new code for the final seal
         PuzzleManager.reset();
@@ -168,9 +166,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
         lastSafePlayerY = player.getY();
 
         map.setPlayer(player);
-
-        // let pieces of map know which button to listen for as the "interact" button
-        //map.getTextbox().setInteractKey(player.getInteractKey()); //--------------------------------------------------------------
 
         // add this screen as a "game listener" so other areas of the game that don't normally have direct access to it (such as scripts) can "signal" to have it do something
         // this is used in the "onWin" method -- a script signals to this class that the game has been won by calling its "onWin" method
@@ -210,10 +205,13 @@ public class PlayLevelScreen extends Screen implements GameListener {
             // if level is "running" update player and map to keep game logic for the platformer level going
             case RUNNING:
                 if (escPressed() && transitionPhase == TransitionPhase.NONE) {
-                    pauseGame();
-                    break;
-                }
-                // everything freezes while a jumpscare is on screen
+                    if (map.isBookOpen()) {
+                        map.setBookOpen(false); // ESC closes the book only
+                    } else {
+                        pauseGame();
+                        break;
+                    }
+                }// everything freezes while a jumpscare is on screen
                 if (Jumpscare.isPlaying()) {
                     Jumpscare.update();
                     // jumpscares only play on death, so cut straight from the creature's face to the lose screen
@@ -306,6 +304,14 @@ public class PlayLevelScreen extends Screen implements GameListener {
     // picks the track for what's happening right now: the boss fight, a nearby ghost, or exploring
     private void updateMusic() {
         if (map == null || player == null) {
+            return;
+        }
+
+        // silence while a jumpscare is on screen, so only its scream is heard; the room's music comes back once it ends
+        if (Jumpscare.isPlaying()) {
+            if (MusicManager.getCurrentFile() != null) {
+                MusicManager.stop();
+            }
             return;
         }
 
@@ -479,6 +485,12 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
     @Override
     public void onWin() {
+        // Chapter 2 is complete (Grace's story ends at the house's front doors): the same card, with its own words
+        if (isPlayingAsGrace()) {
+            playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
+            winScreen.openChapterTwo();
+            return;
+        }
         // Chapter 1 is complete: the card goes up over the game, and the player can keep going from here
         flagManager.addFlag(DungeonSecretRoomMap.CHAPTER_COMPLETE_FLAG, true);
         playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
