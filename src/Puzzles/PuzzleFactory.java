@@ -18,6 +18,7 @@ public class PuzzleFactory {
         register(PuzzleId.RITUAL_SEQUENCE, RitualSequenceMinigame::new);
         register(PuzzleId.SPIRIT_MIRROR, SpiritMirrorMinigame::new);
         register(PuzzleId.CODE_LOCK, CodeLockMinigame::new);
+        register(PuzzleId.JUKEBOX_CIRCLES, JukeboxCirclesMinigame::new);
     }
 
     // Registers how a particular minigame should be created.

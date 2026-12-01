@@ -90,6 +90,12 @@ public class PuzzleObject extends EnhancedMapTile {
         // A 16x16 image therefore appears as 48x48 in-game.
         int size = 16;
 
+        // Large artwork is halved a step at a time first, so it doesn't turn muddy shrinking to 16x16 in one go.
+        // (The 48x48 sprites are small enough to skip this and are drawn exactly as before.)
+        while (original.getWidth() > size * 4 || original.getHeight() > size * 4) {
+            original = halve(original);
+        }
+
         BufferedImage resized = new BufferedImage(
             size,
             size,
@@ -124,6 +130,22 @@ public class PuzzleObject extends EnhancedMapTile {
         return new SpriteSheet(resized, size, size);
     }
 
+    // a copy of the image at half its size, keeping its transparency
+    private static BufferedImage halve(BufferedImage image) {
+        int width = Math.max(1, image.getWidth() / 2);
+        int height = Math.max(1, image.getHeight() / 2);
+
+        BufferedImage half = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = half.createGraphics();
+        g.setRenderingHint(
+            java.awt.RenderingHints.KEY_INTERPOLATION,
+            java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR
+        );
+        g.drawImage(image, 0, 0, width, height, null);
+        g.dispose();
+        return half;
+    }
+
 
     private static String getSpriteName(PuzzleConfig config) {
         switch (config.getPuzzleType()) {
@@ -145,6 +167,9 @@ public class PuzzleObject extends EnhancedMapTile {
             // the final seal reuses the lockbox until it gets its own sprite
             case CODE_LOCK:
                 return "Puzzles/SymbolLock/PuzzleLockbox.png";
+
+            case JUKEBOX_CIRCLES:
+                return "Puzzles/JukeboxCircles/PuzzleJukebox.png";
 
             default:
                 throw new IllegalArgumentException(
