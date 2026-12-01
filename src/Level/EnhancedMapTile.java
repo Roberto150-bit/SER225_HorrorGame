@@ -18,4 +18,10 @@ public class EnhancedMapTile extends MapTile {
     public void update(Player player) {
         super.update();
     }
+
+    // true for things lying flat on the floor (rugs, stains, papers): they're drawn before every other
+    // enhanced map tile, so furniture added in any order always stands on top of them
+    public boolean isOnFloor() {
+        return false;
+    }
 }

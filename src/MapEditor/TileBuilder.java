@@ -75,8 +75,16 @@ public class TileBuilder extends JPanel {
         }
 
         if (showEnhancedMapTiles) {
+            // things lying on the floor (rugs...) first, as in the game
             for (EnhancedMapTile enhancedMapTile : map.getEnhancedMapTiles()) {
-                enhancedMapTile.draw(graphicsHandler);
+                if (enhancedMapTile.isOnFloor()) {
+                    enhancedMapTile.draw(graphicsHandler);
+                }
+            }
+            for (EnhancedMapTile enhancedMapTile : map.getEnhancedMapTiles()) {
+                if (!enhancedMapTile.isOnFloor()) {
+                    enhancedMapTile.draw(graphicsHandler);
+                }
             }
         }
 
