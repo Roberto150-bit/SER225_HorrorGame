@@ -174,15 +174,14 @@ public class PuzzleObject extends EnhancedMapTile {
             case PUPPET_DANCES:
                 return "Puzzles/PuppetDances/PuzzleTheater.png";
 
-            // placeholders: these reuse Chapter 1 sprites until they get their own
             case STAINED_GLASS:
-                return "Puzzles/SpiritMirror/PuzzleMirror.png";
+                return "Puzzles/StainedGlass/PuzzleStainedGlass.png";
 
             case MUSIC_BOX:
-                return "Puzzles/HauntedClock/PuzzleClock.png";
+                return "Puzzles/MusicBox/PuzzleMusicBox.png";
 
             case CONFESSION_BOOTH:
-                return "Puzzles/SymbolLock/PuzzleLockbox.png";
+                return "Puzzles/ConfessionBooth/PuzzleConfessionBooth.png";
 
             default:
                 throw new IllegalArgumentException(

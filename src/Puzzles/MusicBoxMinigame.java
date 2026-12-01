@@ -53,7 +53,7 @@ public class MusicBoxMinigame implements PuzzleMinigame {
     // final sounds, if they've been added (in Resources/Audios); otherwise the box synthesizes its own
     private static final String NOTE_FILE = "musicBoxNote%d.wav";
     private static final String BROKEN_FILE = "musicBoxBroken.wav";
-    private static final String WRONG_SOUND = "ghostAttackSound.wav"; // placeholder
+    private static final String WRONG_SOUND = "musicBoxWrong.wav";   // a wrong note
 
     private static final int PANEL_X = 150;
     private static final int PANEL_Y = 100;
@@ -61,44 +61,52 @@ public class MusicBoxMinigame implements PuzzleMinigame {
     private static final int PANEL_H = 350;
     private static final int CENTER_X = 400;
 
-    // the lid (with the turning cylinder) and the keys
-    private static final int LID_X = 236;
-    private static final int LID_Y = 160;
-    private static final int LID_W = 328;
-    private static final int LID_H = 76;
-    private static final int KEY_W = 40;
-    private static final int KEY_GAP = 7;
-    private static final int KEY_TOP = 250;
-    private static final int KEY_H = 80;
-    private static final int PROGRESS_Y = 346;
+    // everything below sits in the empty frames of the panel artwork (music_box_panel.png, 1499x1049,
+    // drawn by PuzzleUI at 500x350): screen = 150 + art x / 3, 100 + art y / 3
+    // (the angel figurine's head rises into the bottom of the title strip, so the text sits high in it)
+    private static final int TITLE_Y = 125;
+    private static final int SUBTITLE_Y = 135;
 
-    // the spring (left) and REPLAY (right)
-    private static final int SPRING_X = 194;
-    private static final int REPLAY_X = 578;
-    private static final int REPLAY_Y = 268;
-    private static final int REPLAY_W = 62;
-    private static final int REPLAY_H = 40;
+    // the lid's inner panel: the angel figurine stands in the middle of it, so the status goes on the left
+    // and the turning cylinder on the right
+    private static final int LID_LEFT_CENTER_X = 315;
+    private static final int LID_STATUS_Y = 204;
+    private static final int CYLINDER_X = 448;
+    private static final int CYLINDER_Y = 196;
+    private static final int CYLINDER_W = 88;
+
+    // the keybed and the strip under it
+    private static final int KEY_W = 36;
+    private static final int KEY_GAP = 6;
+    private static final int KEY_TOP = 263;
+    private static final int KEY_H = 56;
+    private static final int PROGRESS_Y = 336;
+
+    // the spring (left frame) and REPLAY (right frame)
+    private static final int SPRING_X = 192;
+    private static final int REPLAY_X = 576;
+    private static final int REPLAY_Y = 261;
+    private static final int REPLAY_W = 60;
+    private static final int REPLAY_H = 32;
+    private static final int QUESTION_CENTER_X = 191;
+    private static final int QUESTION_Y = 412;
 
     private static final int HINT_X = 110;
     private static final int HINT_Y = 365;
     private static final int HINT_WIDTH = 121;
     private static final int HINT_HEIGHT = 80;
-    private static final int PLAQUE_X = 162;
-    private static final int PLAQUE_Y = 378;
 
     private static final int HELP_X = 172;
     private static final int HELP_Y = 160;
     private static final int HELP_W = 456;
     private static final int HELP_H = 212;
 
-    private static final Color BACKGROUND = new Color(35, 30, 35);
     private static final Color BORDER = new Color(165, 135, 90);
     private static final Color GOLD = new Color(215, 177, 108);
     private static final Color DARK = new Color(38, 26, 35);
     private static final Color INNER = new Color(76, 48, 54);
     private static final Color LIGHT = new Color(245, 221, 175);
     private static final Color WRONG = new Color(200, 50, 50);
-    private static final Color WOOD = new Color(74, 42, 30);
 
     private enum State { WAITING, DEMO, PLAYING, BROKEN_TUNE, BROKEN }
 
@@ -437,9 +445,7 @@ public class MusicBoxMinigame implements PuzzleMinigame {
         Stroke previousStroke = g.getStroke();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // no panel artwork yet, so it paints its own over PuzzleUI's plain one (and its generic "PUZZLE" title)
-        graphicsHandler.drawFilledRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BACKGROUND);
-        graphicsHandler.drawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BORDER, 2);
+        // PuzzleUI draws the panel artwork (music_box_panel.png) behind this, as it does for the other puzzles
 
         // the whole box shakes while it plays its broken tune
         java.awt.geom.AffineTransform before = g.getTransform();
@@ -447,11 +453,11 @@ public class MusicBoxMinigame implements PuzzleMinigame {
             g.translate(Math.sin(stateFrame * 1.9) * 3, Math.cos(stateFrame * 2.3) * 2);
         }
 
-        drawCentered(graphicsHandler, "THE FATHER'S MUSIC BOX", CENTER_X, 130, new Font("Serif", Font.BOLD, 19), GOLD);
+        drawCentered(graphicsHandler, "THE FATHER'S MUSIC BOX", CENTER_X, TITLE_Y, new Font("Serif", Font.BOLD, 16), GOLD);
         if (messageTimer > 0) {
-            drawCentered(graphicsHandler, message, CENTER_X, 148, new Font("Serif", Font.BOLD | Font.ITALIC, 12), messageColor);
+            drawCentered(graphicsHandler, message, CENTER_X, SUBTITLE_Y, new Font("Serif", Font.BOLD | Font.ITALIC, 10), messageColor);
         } else {
-            drawCentered(graphicsHandler, "Play his hymn back, note by note", CENTER_X, 148, new Font("Serif", Font.ITALIC, 12), LIGHT);
+            drawCentered(graphicsHandler, "Play his hymn back, note by note", CENTER_X, SUBTITLE_Y, new Font("Serif", Font.ITALIC, 11), LIGHT);
         }
 
         drawLid(graphicsHandler, g);
@@ -460,7 +466,7 @@ public class MusicBoxMinigame implements PuzzleMinigame {
         drawSpring(graphicsHandler, g);
         drawReplay(graphicsHandler);
         g.setTransform(before);
-        drawPlaque(graphicsHandler);
+        drawQuestionMark(graphicsHandler);
 
         if (hintVisible) {
             drawHelp(graphicsHandler);
@@ -474,13 +480,10 @@ public class MusicBoxMinigame implements PuzzleMinigame {
 
     // the open lid: the brass cylinder turning while the box plays, and what's happening written on it
     private void drawLid(GraphicsHandler graphicsHandler, Graphics2D g) {
-        graphicsHandler.drawFilledRectangleWithBorder(LID_X, LID_Y, LID_W, LID_H, WOOD, GOLD, 2);
-        graphicsHandler.drawFilledRectangle(LID_X + 6, LID_Y + 6, LID_W - 12, LID_H - 12, new Color(30, 18, 16));
-
         boolean turning = state == State.WAITING || state == State.DEMO || state == State.BROKEN_TUNE;
-        int cylX = LID_X + 20;
-        int cylY = LID_Y + LID_H - 30;
-        int cylW = LID_W - 40;
+        int cylX = CYLINDER_X;
+        int cylY = CYLINDER_Y;
+        int cylW = CYLINDER_W;
         g.setColor(new Color(150, 120, 60));
         g.fillRoundRect(cylX, cylY, cylW, 18, 10, 10);
         g.setColor(new Color(240, 215, 150));
@@ -490,6 +493,7 @@ public class MusicBoxMinigame implements PuzzleMinigame {
         }
 
         String status;
+        String second = null;
         Color color = LIGHT;
         switch (state) {
             case WAITING:
@@ -501,10 +505,14 @@ public class MusicBoxMinigame implements PuzzleMinigame {
                 status = "YOUR TURN";
                 break;
             default:
-                status = "IT'S WRONG. IT'S ALL WRONG.";
+                status = "IT'S WRONG.";
+                second = "IT'S ALL WRONG.";
                 color = WRONG;
         }
-        drawCentered(graphicsHandler, status, CENTER_X, LID_Y + 32, new Font("Serif", Font.BOLD, 17), color);
+        drawCentered(graphicsHandler, status, LID_LEFT_CENTER_X, LID_STATUS_Y, new Font("Serif", Font.BOLD, 15), color);
+        if (second != null) {
+            drawCentered(graphicsHandler, second, LID_LEFT_CENTER_X, LID_STATUS_Y + 16, new Font("Serif", Font.BOLD, 13), color);
+        }
     }
 
     private void drawKeys(GraphicsHandler graphicsHandler, Graphics2D g) {
@@ -521,8 +529,8 @@ public class MusicBoxMinigame implements PuzzleMinigame {
             g.setColor(lit ? LIGHT : GOLD);
             g.setStroke(new BasicStroke(lit ? 2.5f : 1.5f));
             g.drawRoundRect(x, KEY_TOP, KEY_W, KEY_H, 10, 10);
-            drawSymbol(g, k, x + KEY_W / 2, KEY_TOP + 34, lit ? new Color(30, 18, 16) : base);
-            drawCentered(graphicsHandler, KEY_NAMES[k], x + KEY_W / 2, KEY_TOP + KEY_H - 8, new Font("Serif", Font.BOLD, 8),
+            drawSymbol(g, k, x + KEY_W / 2, KEY_TOP + 23, lit ? new Color(30, 18, 16) : base);
+            drawCentered(graphicsHandler, KEY_NAMES[k], x + KEY_W / 2, KEY_TOP + KEY_H - 6, new Font("Serif", Font.BOLD, 8),
                     lit ? new Color(30, 18, 16) : BORDER);
 
             // on easy the note's number shows over the key while it plays
@@ -594,9 +602,9 @@ public class MusicBoxMinigame implements PuzzleMinigame {
 
     // the key that winds the box: one coil per wrong note it can take
     private void drawSpring(GraphicsHandler graphicsHandler, Graphics2D g) {
-        drawCentered(graphicsHandler, "WINDS", SPRING_X, 176, new Font("Serif", Font.BOLD, 11), GOLD);
+        drawCentered(graphicsHandler, "WINDS", SPRING_X, 188, new Font("Serif", Font.BOLD, 11), GOLD);
         for (int i = 0; i < maxWinds; i++) {
-            int y = 190 + i * 30;
+            int y = 198 + i * 28;
             boolean wound = i < windsLeft;
             g.setColor(wound ? GOLD : new Color(90, 60, 50));
             g.setStroke(new BasicStroke(2.5f));
@@ -610,20 +618,18 @@ public class MusicBoxMinigame implements PuzzleMinigame {
     }
 
     private void drawReplay(GraphicsHandler graphicsHandler) {
+        // the frame is in the artwork
         boolean canReplay = state == State.PLAYING && !solved && replaysLeft != 0;
-        graphicsHandler.drawFilledRectangleWithBorder(REPLAY_X, REPLAY_Y, REPLAY_W, REPLAY_H,
-                canReplay ? INNER : DARK, canReplay ? GOLD : BORDER, 2);
-        drawCentered(graphicsHandler, "REPLAY", REPLAY_X + REPLAY_W / 2, REPLAY_Y + 18, new Font("Serif", Font.BOLD, 12),
+        drawCentered(graphicsHandler, "REPLAY", REPLAY_X + REPLAY_W / 2, REPLAY_Y + 15, new Font("Serif", Font.BOLD, 12),
                 canReplay ? LIGHT : BORDER);
         drawCentered(graphicsHandler, replaysLeft == UNLIMITED ? "unlimited" : replaysLeft + " left",
-                REPLAY_X + REPLAY_W / 2, REPLAY_Y + 32, new Font("Serif", Font.ITALIC, 10), canReplay ? GOLD : BORDER);
+                REPLAY_X + REPLAY_W / 2, REPLAY_Y + 27, new Font("Serif", Font.ITALIC, 10), canReplay ? GOLD : BORDER);
     }
 
-    private void drawPlaque(GraphicsHandler graphicsHandler) {
-        graphicsHandler.drawFilledRectangleWithBorder(PLAQUE_X, PLAQUE_Y, 62, 56, INNER, GOLD, 2);
-        Font plaqueFont = new Font("Serif", Font.BOLD, 34);
-        int questionWidth = graphicsHandler.getGraphics().getFontMetrics(plaqueFont).stringWidth("?");
-        graphicsHandler.drawString("?", PLAQUE_X + (62 - questionWidth) / 2, PLAQUE_Y + 41, plaqueFont, LIGHT);
+    // the "?" in the artwork's bottom-left frame, where the other puzzles' panels have their hint plaque
+    private void drawQuestionMark(GraphicsHandler graphicsHandler) {
+        drawCentered(graphicsHandler, "?", QUESTION_CENTER_X, QUESTION_Y, new Font("Serif", Font.BOLD, 32),
+                hintVisible ? LIGHT : GOLD);
     }
 
     private void drawHelp(GraphicsHandler graphicsHandler) {

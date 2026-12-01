@@ -35,17 +35,17 @@ public class StainedGlassMinigame implements PuzzleMinigame {
     public static final int IN_TRAY = -1;
     public static final int NONE = -1;
 
-    private static final int CELL = 50;          // a pane in the window
+    private static final int CELL = 44;          // a pane in the window
     private static final int TRAY_CELL = 40;     // a pane in the tray
     private static final int TRAY_GAP = 6;
     private static final int MESSAGE_FRAMES = 100;
     private static final int FLASH_FRAMES = 45;
     private static final int SHATTER_FRAMES = 50;
 
-    // sounds (in Resources/Audios); placeholders until the window's own sounds are added
-    private static final String PLACE_SOUND = "NotePickupEffect.wav";
-    private static final String CRACK_SOUND = "ghostAttackSound.wav";
-    private static final String SHATTER_SOUND = "DefensiveItemUse.wav";
+    // sounds (in Resources/Audios)
+    private static final String PLACE_SOUND = "glassPlace.wav";     // a pane set into the window
+    private static final String CRACK_SOUND = "glassCrack.wav";     // a wrong window cracks the frame
+    private static final String SHATTER_SOUND = "glassShatter.wav"; // the last crack: the window shatters
 
     // the final artwork for the window, if it's been added: one image, cropped to the window's shape and cut into panes
     private static final String WINDOW_IMAGE = "Puzzles/StainedGlass/stained_glass_window.png";
@@ -57,36 +57,41 @@ public class StainedGlassMinigame implements PuzzleMinigame {
     private static final int PANEL_H = 350;
     private static final int CENTER_X = 400;
 
-    // the window (left) and the tray of loose panes (right)
-    private static final int WINDOW_CENTER_X = 285;
-    private static final int WINDOW_CENTER_Y = 258;
-    private static final int TRAY_LEFT = 420;
-    private static final int TRAY_TOP = 184;
+    // everything below sits in the empty frames of the panel artwork (stained_glass_panel.png, 1499x1049,
+    // drawn by PuzzleUI at 500x350): screen = 150 + art x / 3, 100 + art y / 3
 
-    // buttons, bottom right
-    private static final int ROTATE_X = 440;
-    private static final int ROTATE_Y = 382;
-    private static final int ROTATE_W = 86;
-    private static final int ROTATE_H = 36;
-    private static final int SET_X = 536;
-    private static final int SET_Y = 382;
-    private static final int SET_W = 100;
-    private static final int SET_H = 36;
+    // the window (in the stone arch, left) and the tray of loose panes (right frame)
+    private static final int WINDOW_CENTER_X = 298;
+    private static final int WINDOW_CENTER_Y = 276;
+    private static final int TRAY_CENTER_X = 516;
+    private static final int TRAY_TOP = 193;
+    private static final int TITLE_Y = 141;
+    private static final int SUBTITLE_Y = 152;
+    private static final int CRACKS_Y = 362;
+
+    // the two button frames, bottom right
+    private static final int ROTATE_X = 432;
+    private static final int ROTATE_Y = 391;
+    private static final int ROTATE_W = 84;
+    private static final int ROTATE_H = 29;
+    private static final int SET_X = 530;
+    private static final int SET_Y = 391;
+    private static final int SET_W = 103;
+    private static final int SET_H = 29;
+    private static final int QUESTION_CENTER_X = 191;
+    private static final int QUESTION_Y = 414;
 
     // the "?" plaque: the same click area and look as the other puzzles' hint plaques
     private static final int HINT_X = 110;
     private static final int HINT_Y = 365;
     private static final int HINT_WIDTH = 121;
     private static final int HINT_HEIGHT = 80;
-    private static final int PLAQUE_X = 162;
-    private static final int PLAQUE_Y = 378;
 
     private static final int HELP_X = 172;
     private static final int HELP_Y = 160;
     private static final int HELP_W = 456;
     private static final int HELP_H = 212;
 
-    private static final Color BACKGROUND = new Color(35, 30, 35);
     private static final Color BORDER = new Color(165, 135, 90);
     private static final Color GOLD = new Color(215, 177, 108);
     private static final Color DARK = new Color(38, 26, 35);
@@ -163,8 +168,9 @@ public class StainedGlassMinigame implements PuzzleMinigame {
         int width = columns * CELL;
         int height = rows * CELL;
         window = null;
-        if (new File(Config.RESOURCES_PATH + WINDOW_IMAGE).exists()) {
-            window = cropToWindow(ImageLoader.loadWithAlpha(WINDOW_IMAGE), width, height);
+        BufferedImage art = getWindowArt();
+        if (art != null) {
+            window = cropToWindow(art, width, height);
         }
         if (window == null) {
             window = drawPlaceholderWindow(width, height);
@@ -173,6 +179,20 @@ public class StainedGlassMinigame implements PuzzleMinigame {
         for (int p = 0; p < paneCount; p++) {
             panes[p] = window.getSubimage((p % columns) * CELL, (p / columns) * CELL, CELL, CELL);
         }
+    }
+
+    // the window artwork, loaded once and shared (it's a large image); null if it hasn't been added
+    private static BufferedImage windowArt;
+    private static boolean windowArtChecked;
+
+    private static BufferedImage getWindowArt() {
+        if (!windowArtChecked) {
+            windowArtChecked = true;
+            if (new File(Config.RESOURCES_PATH + WINDOW_IMAGE).exists()) {
+                windowArt = ImageLoader.loadWithAlpha(WINDOW_IMAGE);
+            }
+        }
+        return windowArt;
     }
 
     // the middle of the artwork, cut to this window's shape and size
@@ -550,7 +570,8 @@ public class StainedGlassMinigame implements PuzzleMinigame {
     public int getSpotY(int spot) { return getWindowY() + (spot / columns) * CELL; }
 
     private int getTrayColumns() { return columns; }
-    public int getTrayX(int slot) { return TRAY_LEFT + (slot % getTrayColumns()) * (TRAY_CELL + TRAY_GAP); }
+    private int getTrayLeft() { return TRAY_CENTER_X - (getTrayColumns() * (TRAY_CELL + TRAY_GAP) - TRAY_GAP) / 2; }
+    public int getTrayX(int slot) { return getTrayLeft() + (slot % getTrayColumns()) * (TRAY_CELL + TRAY_GAP); }
     public int getTrayY(int slot) { return TRAY_TOP + (slot / getTrayColumns()) * (TRAY_CELL + TRAY_GAP); }
     public int getTraySlot(int pane) { return trayOrder[pane]; }
 
@@ -608,23 +629,20 @@ public class StainedGlassMinigame implements PuzzleMinigame {
         Stroke previousStroke = g.getStroke();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // no panel artwork yet, so it paints its own over PuzzleUI's plain one (and its generic "PUZZLE" title)
-        graphicsHandler.drawFilledRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BACKGROUND);
-        graphicsHandler.drawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BORDER, 2);
-
-        drawCentered(graphicsHandler, "THE SHATTERED WINDOW", CENTER_X, 130, new Font("Serif", Font.BOLD, 19), GOLD);
+        // PuzzleUI draws the panel artwork (stained_glass_panel.png) behind this, as it does for the other puzzles
+        drawCentered(graphicsHandler, "THE SHATTERED WINDOW", CENTER_X, TITLE_Y, new Font("Serif", Font.BOLD, 15), GOLD);
         if (messageTimer > 0) {
-            drawCentered(graphicsHandler, message, CENTER_X, 148, new Font("Serif", Font.BOLD | Font.ITALIC, 12), messageColor);
+            drawCentered(graphicsHandler, message, CENTER_X, SUBTITLE_Y, new Font("Serif", Font.BOLD | Font.ITALIC, 10), messageColor);
         } else {
-            drawCentered(graphicsHandler, "Put the crucifix back together, pane by pane", CENTER_X, 148,
-                    new Font("Serif", Font.ITALIC, 12), LIGHT);
+            drawCentered(graphicsHandler, "Put the crucifix back together, pane by pane", CENTER_X, SUBTITLE_Y,
+                    new Font("Serif", Font.ITALIC, 10), LIGHT);
         }
 
         drawWindow(graphicsHandler, g);
         drawTray(graphicsHandler, g);
         drawCracks(graphicsHandler, g);
         drawButtons(graphicsHandler);
-        drawPlaque(graphicsHandler);
+        drawQuestionMark(graphicsHandler);
 
         if (hintVisible) {
             drawHelp(graphicsHandler, g);
@@ -643,14 +661,7 @@ public class StainedGlassMinigame implements PuzzleMinigame {
         int ww = columns * CELL;
         int wh = rows * CELL;
 
-        // stone frame with a pointed arch
-        g.setColor(STONE);
-        g.fillRect(wx - 10, wy - 10, ww + 20, wh + 20);
-        g.fillPolygon(new int[] {wx - 10, wx + ww / 2, wx + ww + 10}, new int[] {wy - 10, wy - 28, wy - 10}, 3);
-        g.setColor(BORDER);
-        g.setStroke(new BasicStroke(2f));
-        g.drawRect(wx - 10, wy - 10, ww + 20, wh + 20);
-
+        // (the stone arch around it is in the panel artwork)
         // what's behind the glass: darkness, and once it shatters, something standing there
         graphicsHandler.drawFilledRectangle(wx, wy, ww, wh, new Color(8, 6, 10));
         if (state != State.PLAYING) {
@@ -767,11 +778,7 @@ public class StainedGlassMinigame implements PuzzleMinigame {
     }
 
     private void drawTray(GraphicsHandler graphicsHandler, Graphics2D g) {
-        int trayW = getTrayColumns() * (TRAY_CELL + TRAY_GAP) - TRAY_GAP;
-        int trayRows = (paneCount + getTrayColumns() - 1) / getTrayColumns();
-        int trayH = trayRows * (TRAY_CELL + TRAY_GAP) - TRAY_GAP;
-        graphicsHandler.drawFilledRectangleWithBorder(TRAY_LEFT - 8, TRAY_TOP - 22, trayW + 16, trayH + 30, DARK, GOLD, 2);
-        drawCentered(graphicsHandler, "LOOSE PANES", TRAY_LEFT + trayW / 2, TRAY_TOP - 8, new Font("Serif", Font.BOLD, 11), GOLD);
+        drawCentered(graphicsHandler, "LOOSE PANES", TRAY_CENTER_X, TRAY_TOP - 8, new Font("Serif", Font.BOLD, 11), GOLD);
 
         for (int slot = 0; slot < paneCount; slot++) {
             g.setColor(new Color(55, 40, 48));
@@ -789,10 +796,10 @@ public class StainedGlassMinigame implements PuzzleMinigame {
 
     // the frame's cracks left, under the window
     private void drawCracks(GraphicsHandler graphicsHandler, Graphics2D g) {
-        int y = 355;
-        drawCentered(graphicsHandler, "FRAME", WINDOW_CENTER_X - 50, y + 4, new Font("Serif", Font.BOLD, 11), GOLD);
+        int y = CRACKS_Y;
+        drawCentered(graphicsHandler, "FRAME", 244, y + 4, new Font("Serif", Font.BOLD, 11), GOLD);
         for (int i = 0; i < maxCracks; i++) {
-            int x = WINDOW_CENTER_X - 20 + i * 18;
+            int x = 268 + i * 18;
             boolean whole = i < cracksLeft;
             g.setColor(whole ? new Color(150, 190, 230) : WRONG);
             g.fillPolygon(new int[] {x, x + 6, x + 12, x + 6}, new int[] {y, y - 7, y, y + 7}, 4);
@@ -806,23 +813,20 @@ public class StainedGlassMinigame implements PuzzleMinigame {
 
     private void drawButtons(GraphicsHandler graphicsHandler) {
         boolean active = state == State.PLAYING && !solved;
+        // the button frames are in the artwork; ROTATE lights up while a pane is held
         if (rotation) {
             boolean canTurn = active && heldPane != NONE;
-            graphicsHandler.drawFilledRectangleWithBorder(ROTATE_X, ROTATE_Y, ROTATE_W, ROTATE_H,
-                    canTurn ? INNER : DARK, canTurn ? GOLD : BORDER, 2);
-            drawCentered(graphicsHandler, "ROTATE", ROTATE_X + ROTATE_W / 2, ROTATE_Y + 24, new Font("Serif", Font.BOLD, 15),
+            drawCentered(graphicsHandler, "ROTATE", ROTATE_X + ROTATE_W / 2, ROTATE_Y + 20, new Font("Serif", Font.BOLD, 14),
                     canTurn ? LIGHT : BORDER);
         }
-        graphicsHandler.drawFilledRectangleWithBorder(SET_X, SET_Y, SET_W, SET_H, active ? INNER : DARK, active ? GOLD : BORDER, 2);
-        drawCentered(graphicsHandler, "SET GLASS", SET_X + SET_W / 2, SET_Y + 24, new Font("Serif", Font.BOLD, 15),
-                active ? LIGHT : BORDER);
+        drawCentered(graphicsHandler, "SET GLASS", SET_X + SET_W / 2, SET_Y + 20, new Font("Serif", Font.BOLD, 14),
+                active ? GOLD : BORDER);
     }
 
-    private void drawPlaque(GraphicsHandler graphicsHandler) {
-        graphicsHandler.drawFilledRectangleWithBorder(PLAQUE_X, PLAQUE_Y, 62, 56, INNER, GOLD, 2);
-        Font plaqueFont = new Font("Serif", Font.BOLD, 34);
-        int questionWidth = graphicsHandler.getGraphics().getFontMetrics(plaqueFont).stringWidth("?");
-        graphicsHandler.drawString("?", PLAQUE_X + (62 - questionWidth) / 2, PLAQUE_Y + 41, plaqueFont, LIGHT);
+    // the "?" in the artwork's bottom-left frame, where the other puzzles' panels have their hint plaque
+    private void drawQuestionMark(GraphicsHandler graphicsHandler) {
+        drawCentered(graphicsHandler, "?", QUESTION_CENTER_X, QUESTION_Y, new Font("Serif", Font.BOLD, 32),
+                hintVisible ? LIGHT : GOLD);
     }
 
     private void drawHelp(GraphicsHandler graphicsHandler, Graphics2D g) {

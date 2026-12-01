@@ -28,10 +28,9 @@ public class Jumpscare {
         // runs through the dance, the glimpse and the face instead of starting late at the face
         PUPPET("PuppetScareApproach.png", "PuppetScareFace.png", null, new Color(200, 0, 0)),
         // the Shattered Stained Glass, the Father's Music Box and the Confession Booth puzzles (the player doesn't die)
-        // placeholders: borrow the tall figure's, the slasher's and the wendigo's images and screams until their own are added
-        WINDOW("TallFigureScareApproach.png", "TallFigureScareFace.png", "tallFigureScream.wav", new Color(230, 235, 255)),
-        MUSIC_BOX("SlasherScareApproach.png", "SlasherScareFace.png", "slasherScream.wav", new Color(150, 0, 0)),
-        CONFESSION("WendigoScareApproach.png", "WendigoScareFace.png", "ghostScream.wav", new Color(20, 0, 0));
+        WINDOW("WindowScareApproach.png", "WindowScareFace.png", "windowScream.wav", new Color(200, 0, 0)),
+        MUSIC_BOX("MusicBoxScareApproach.png", "MusicBoxScareFace.png", "musicBoxScream.wav", new Color(200, 0, 0)),
+        CONFESSION("ConfessionScareApproach.png", "ConfessionScareFace.png", "confessionScream.wav", new Color(200, 0, 0));
 
         private final String approachImageFile;
         private final String faceImageFile;

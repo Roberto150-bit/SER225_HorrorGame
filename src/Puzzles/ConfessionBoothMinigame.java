@@ -70,9 +70,10 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
     private static final int FLASH_FRAMES = 50;
     private static final int WHISPER_FRAMES = 80;   // the whispering and shaking before the jumpscare
 
-    private static final String CONFESS_SOUND = "bookOpening.wav";       // placeholder: a confession is given
-    private static final String CANDLE_SOUND = "ghostAttackSound.wav";   // placeholder: a candle blows out
-    private static final String WHISPER_SOUND = "ghostScream.wav";       // placeholder: the whispering rises
+    private static final String CONFESS_SOUND = "bookOpening.wav";      // the right confession (an existing sound)
+    private static final String CANDLE_SOUND = "candleOut.wav";         // a wrong confession blows out a candle
+    private static final String WHISPER_SOUND = "confessWhisper.wav";   // the last candle: the whispering rises
+    private static final String SWAP_SOUND = "slipSwap.wav";            // two slips swap places
 
     private static final int PANEL_X = 150;
     private static final int PANEL_Y = 100;
@@ -80,35 +81,40 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
     private static final int PANEL_H = 350;
     private static final int CENTER_X = 400;
 
-    // the slips (left) and the grate with the whispers (right)
-    private static final int SLIPS_X = 165;
-    private static final int SLIPS_Y = 166;
-    private static final int SLIPS_W = 275;
-    private static final int SLIPS_AREA_H = 176;
-    private static final int GRATE_X = 452;
-    private static final int GRATE_Y = 162;
-    private static final int GRATE_W = 186;
-    private static final int GRATE_H = 184;
+    // everything below sits in the empty frames of the panel artwork (confession_booth_panel.png, 1500x1049,
+    // drawn by PuzzleUI at 500x350): screen = 150 + art x / 3, 100 + art y / 3
+    private static final int TITLE_Y = 132;
+    private static final int SUBTITLE_Y = 144;
 
-    private static final int CONFESS_X = 536;
-    private static final int CONFESS_Y = 382;
-    private static final int CONFESS_W = 100;
-    private static final int CONFESS_H = 36;
-    private static final int CANDLES_Y = 362;
+    // the slips (big left frame) and the arched grate with the whispers (right)
+    private static final int SLIPS_X = 220;
+    private static final int SLIPS_Y = 178;
+    private static final int SLIPS_W = 214;
+    private static final int SLIPS_AREA_H = 152;
+    private static final int GRATE_X = 476;
+    private static final int GRATE_Y = 184;
+    private static final int GRATE_W = 100;
+    private static final int GRATE_H = 148;
+
+    // the CONFESS frame (bottom right) and the candle shelf (under the slips)
+    private static final int CONFESS_X = 517;
+    private static final int CONFESS_Y = 391;
+    private static final int CONFESS_W = 115;
+    private static final int CONFESS_H = 34;
+    private static final int CANDLES_Y = 351;
+    private static final int QUESTION_CENTER_X = 190;
+    private static final int QUESTION_Y = 413;
 
     private static final int HINT_X = 110;
     private static final int HINT_Y = 365;
     private static final int HINT_WIDTH = 121;
     private static final int HINT_HEIGHT = 80;
-    private static final int PLAQUE_X = 162;
-    private static final int PLAQUE_Y = 378;
 
     private static final int HELP_X = 172;
     private static final int HELP_Y = 160;
     private static final int HELP_W = 456;
     private static final int HELP_H = 212;
 
-    private static final Color BACKGROUND = new Color(35, 30, 35);
     private static final Color BORDER = new Color(165, 135, 90);
     private static final Color GOLD = new Color(215, 177, 108);
     private static final Color DARK = new Color(38, 26, 35);
@@ -293,6 +299,7 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
             selectedPlace = NONE;
         } else {
             swap(selectedPlace, place);
+            SoundPlayer.play(SWAP_SOUND);
             selectedPlace = NONE;
         }
     }
@@ -402,9 +409,7 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
         Stroke previousStroke = g.getStroke();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // no panel artwork yet, so it paints its own over PuzzleUI's plain one (and its generic "PUZZLE" title)
-        graphicsHandler.drawFilledRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BACKGROUND);
-        graphicsHandler.drawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BORDER, 2);
+        // PuzzleUI draws the panel artwork (confession_booth_panel.png) behind this, as it does for the other puzzles
 
         java.awt.geom.AffineTransform before = g.getTransform();
         if (state == State.WHISPERING) {
@@ -412,11 +417,11 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
             g.translate(Math.sin(stateFrame * 2.1) * strength, Math.cos(stateFrame * 1.7) * strength);
         }
 
-        drawCentered(graphicsHandler, "THE CONFESSION BOOTH", CENTER_X, 130, new Font("Serif", Font.BOLD, 19), GOLD);
+        drawCentered(graphicsHandler, "THE CONFESSION BOOTH", CENTER_X, TITLE_Y, new Font("Serif", Font.BOLD, 16), GOLD);
         if (messageTimer > 0) {
-            drawCentered(graphicsHandler, message, CENTER_X, 148, new Font("Serif", Font.BOLD | Font.ITALIC, 12), messageColor);
+            drawCentered(graphicsHandler, message, CENTER_X, SUBTITLE_Y, new Font("Serif", Font.BOLD | Font.ITALIC, 10), messageColor);
         } else {
-            drawCentered(graphicsHandler, "Put her past in the order it happened", CENTER_X, 148, new Font("Serif", Font.ITALIC, 12), LIGHT);
+            drawCentered(graphicsHandler, "Put her past in the order it happened", CENTER_X, SUBTITLE_Y, new Font("Serif", Font.ITALIC, 11), LIGHT);
         }
 
         drawSlips(graphicsHandler, g);
@@ -424,7 +429,7 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
         drawCandles(graphicsHandler, g);
         drawConfess(graphicsHandler);
         g.setTransform(before);
-        drawPlaque(graphicsHandler);
+        drawQuestionMark(graphicsHandler);
 
         if (hintVisible) {
             drawHelp(graphicsHandler);
@@ -438,7 +443,7 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
 
     private void drawSlips(GraphicsHandler graphicsHandler, Graphics2D g) {
         int h = getSlipHeight();
-        Font font = new Font("Serif", Font.PLAIN, order.length > 5 ? 12 : 13);
+        Font font = new Font("Serif", Font.PLAIN, order.length > 5 ? 11 : 12);
         for (int place = 0; place < order.length; place++) {
             int y = getSlipY(place);
             boolean selected = place == selectedPlace;
@@ -450,15 +455,17 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
             graphicsHandler.drawFilledRectangle(SLIPS_X + 18, y + 2, SLIPS_W - 18, h - 4, paper);
             Color edge = red ? WRONG : (selected ? LIGHT : (locked[place] ? GOLD : BORDER));
             graphicsHandler.drawRectangle(SLIPS_X + 18, y + 2, SLIPS_W - 18, h - 4, edge, selected || red ? 2 : 1);
-            graphicsHandler.drawString((place + 1) + ".", SLIPS_X, y + h / 2 + 5, new Font("Serif", Font.BOLD, 13), GOLD);
-            graphicsHandler.drawString(getStatementAt(place), SLIPS_X + 26 + (selected ? 2 : 0), y + h / 2 + 5, font,
+            graphicsHandler.drawString((place + 1) + ".", SLIPS_X, y + h / 2 + 5, new Font("Serif", Font.BOLD, 12), GOLD);
+            graphicsHandler.drawString(getStatementAt(place), SLIPS_X + 23 + (selected ? 2 : 0), y + h / 2 + 4, font,
                     red ? WRONG : INK);
         }
     }
 
     // the grate the whispers come through (and, at the end, the shadow behind it)
     private void drawGrate(GraphicsHandler graphicsHandler, Graphics2D g) {
-        graphicsHandler.drawFilledRectangleWithBorder(GRATE_X, GRATE_Y, GRATE_W, GRATE_H, new Color(18, 12, 14), GOLD, 2);
+        // the arch is in the artwork; everything inside it stays inside it
+        java.awt.Shape previousClip = g.getClip();
+        g.clipRect(GRATE_X, GRATE_Y, GRATE_W, GRATE_H);
         if (state == State.PLAYING) {
             drawLattice(g, 60); // faint, behind the whispers so they stay readable
         }
@@ -477,24 +484,24 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
             // the dark's words, more and more of them
             int shown = Math.min(TAUNTS.length, stateFrame / 12 + 1);
             for (int i = 0; i < shown && state == State.WHISPERING; i++) {
-                int tx = GRATE_X + 20 + (i * 53) % (GRATE_W - 60);
-                int ty = GRATE_Y + 30 + (i * 37) % (GRATE_H - 40);
-                graphicsHandler.drawString(TAUNTS[i], tx, ty, new Font("Serif", Font.ITALIC, 12 + i), new Color(200, 40, 40));
+                int tx = GRATE_X + 4 + (i * 29) % (GRATE_W - 50);
+                int ty = GRATE_Y + 22 + (i * 23) % (GRATE_H - 30);
+                graphicsHandler.drawString(TAUNTS[i], tx, ty, new Font("Serif", Font.ITALIC, 10 + i), new Color(200, 40, 40));
             }
         } else {
-            drawCentered(graphicsHandler, "WHISPERS", GRATE_X + GRATE_W / 2, GRATE_Y + 18, new Font("Serif", Font.BOLD, 11), GOLD);
-            Font font = new Font("Serif", Font.ITALIC, whispers.length > 4 ? 11 : 12);
+            // the grate is narrow: smaller writing, wrapped, the more whispers there are
+            Font font = new Font("Serif", Font.ITALIC, whispers.length > 4 ? 9 : 11);
             FontMetrics metrics = g.getFontMetrics(font);
-            int y = GRATE_Y + 38;
-            int lineH = metrics.getHeight() - 1;
+            int y = GRATE_Y + (whispers.length > 4 ? 16 : 30);
+            int lineH = metrics.getHeight() - 3;
             int flicker = (int) (20 * Math.sin(animationFrame / 20.0));
             Color ink = new Color(220, 205, 175, 215 + flicker);
             for (String whisper : whispers) {
-                for (String line : wrap(whisper, metrics, GRATE_W - 20)) {
-                    graphicsHandler.drawString(line, GRATE_X + 10, y, font, ink);
+                for (String line : wrap(whisper, metrics, GRATE_W - 8)) {
+                    graphicsHandler.drawString(line, GRATE_X + 4, y, font, ink);
                     y += lineH;
                 }
-                y += 5;
+                y += 3;
             }
         }
 
@@ -502,6 +509,7 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
         if (state != State.PLAYING) {
             drawLattice(g, 255);
         }
+        g.setClip(previousClip);
     }
 
     private void drawLattice(Graphics2D g, int alpha) {
@@ -530,9 +538,9 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
 
     // one candle per wrong confession allowed
     private void drawCandles(GraphicsHandler graphicsHandler, Graphics2D g) {
-        graphicsHandler.drawString("CANDLES", 250, CANDLES_Y + 4, new Font("Serif", Font.BOLD, 11), GOLD);
+        graphicsHandler.drawString("CANDLES", 252, CANDLES_Y + 4, new Font("Serif", Font.BOLD, 11), GOLD);
         for (int i = 0; i < maxCandles; i++) {
-            int x = 318 + i * 22;
+            int x = 320 + i * 22;
             g.setColor(new Color(225, 215, 195));
             g.fillRect(x, CANDLES_Y - 6, 8, 16);
             if (i < candlesLeft) {
@@ -547,18 +555,16 @@ public class ConfessionBoothMinigame implements PuzzleMinigame {
     }
 
     private void drawConfess(GraphicsHandler graphicsHandler) {
+        // the frame is in the artwork
         boolean active = state == State.PLAYING && !solved;
-        graphicsHandler.drawFilledRectangleWithBorder(CONFESS_X, CONFESS_Y, CONFESS_W, CONFESS_H,
-                active ? INNER : DARK, active ? GOLD : BORDER, 2);
-        drawCentered(graphicsHandler, "CONFESS", CONFESS_X + CONFESS_W / 2, CONFESS_Y + 24, new Font("Serif", Font.BOLD, 16),
-                active ? LIGHT : BORDER);
+        drawCentered(graphicsHandler, "CONFESS", CONFESS_X + CONFESS_W / 2, CONFESS_Y + 23, new Font("Serif", Font.BOLD, 16),
+                active ? GOLD : BORDER);
     }
 
-    private void drawPlaque(GraphicsHandler graphicsHandler) {
-        graphicsHandler.drawFilledRectangleWithBorder(PLAQUE_X, PLAQUE_Y, 62, 56, INNER, GOLD, 2);
-        Font plaqueFont = new Font("Serif", Font.BOLD, 34);
-        int questionWidth = graphicsHandler.getGraphics().getFontMetrics(plaqueFont).stringWidth("?");
-        graphicsHandler.drawString("?", PLAQUE_X + (62 - questionWidth) / 2, PLAQUE_Y + 41, plaqueFont, LIGHT);
+    // the "?" in the artwork's bottom-left frame, where the other puzzles' panels have their hint plaque
+    private void drawQuestionMark(GraphicsHandler graphicsHandler) {
+        drawCentered(graphicsHandler, "?", QUESTION_CENTER_X, QUESTION_Y, new Font("Serif", Font.BOLD, 32),
+                hintVisible ? LIGHT : GOLD);
     }
 
     private void drawHelp(GraphicsHandler graphicsHandler) {
