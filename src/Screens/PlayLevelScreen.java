@@ -485,6 +485,12 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
     @Override
     public void onWin() {
+        // Chapter 2 is complete (Grace's story ends at the house's front doors): the same card, with its own words
+        if (isPlayingAsGrace()) {
+            playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
+            winScreen.openChapterTwo();
+            return;
+        }
         // Chapter 1 is complete: the card goes up over the game, and the player can keep going from here
         flagManager.addFlag(DungeonSecretRoomMap.CHAPTER_COMPLETE_FLAG, true);
         playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;

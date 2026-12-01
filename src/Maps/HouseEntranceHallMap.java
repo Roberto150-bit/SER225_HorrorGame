@@ -1,10 +1,17 @@
 package Maps;
 
+import Level.EnhancedMapTile;
 import Level.Map;
+import Level.Trigger;
+import Puzzles.PuzzleId;
+import Scripts.Chapter2.GracePuzzleScript;
+import Scripts.Chapter2.GraceScript;
+import Scripts.Chapter2.GraceStory;
 import Scripts.DoorScript;
 import Scripts.SimpleTextScript;
 import Tilesets.HouseEntranceHallTileset;
 import Utils.Direction;
+import java.util.ArrayList;
 
 // The entrance hall of the house above the dungeon, where the second level starts: going through the golden door that
 // appears in the Necromancer's room turns Dean into Grace, and she comes up through the cellar door under the gallery.
@@ -27,6 +34,24 @@ public class HouseEntranceHallMap extends Map {
         this.playerStartPosition = getMapTile(FROM_BELOW_X, FROM_BELOW_Y).getLocation();
     }
 
+    // Grace's story: two of the five Chapter 2 puzzles, in the bottom corners of the hall
+    // (stand above them and face down)
+    @Override
+    public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
+        ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
+        enhancedMapTiles.add(GracePuzzleScript.at(this, 3, 11, GraceStory.JUKEBOX_PUZZLE, PuzzleId.JUKEBOX_CIRCLES));
+        enhancedMapTiles.add(GracePuzzleScript.at(this, 11, 11, GraceStory.PUPPET_PUZZLE, PuzzleId.PUPPET_DANCES));
+        return enhancedMapTiles;
+    }
+
+    // Grace's story: the opening plays as she first steps out from under the gallery
+    @Override
+    public ArrayList<Trigger> loadTriggers() {
+        ArrayList<Trigger> triggers = new ArrayList<>();
+        triggers.add(GraceScript.acrossRow(this, 5, 9, 9, GraceStory.OPENING_FLAG, GraceStory.OPENING));
+        return triggers;
+    }
+
     @Override
     public void loadScripts() {
         // door on the left wall to the den
@@ -41,9 +66,9 @@ public class HouseEntranceHallMap extends Map {
         getMapTile(7, 4).setInteractScript(lockedMessage(
                 "The cellar door has locked behind her.\nThere's no going back down."));
 
-        // the front doors, in the middle of the bottom wall
-        getMapTile(7, 12).setInteractScript(lockedMessage(
-                "The front doors are chained shut.\nFrom the outside."));
+        // the front doors, in the middle of the bottom wall: chained until the five Chapter 2 puzzles are solved,
+        // then Grace's story ends here (see Scripts/Chapter2/GraceStory)
+        getMapTile(7, 12).setInteractScript(GraceScript.frontDoors());
 
         // the door off the gallery at the top of the stairs
         // there's no upstairs map yet: swap this for a DoorScript to it once there is
