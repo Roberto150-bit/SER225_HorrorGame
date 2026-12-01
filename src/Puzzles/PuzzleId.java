@@ -7,5 +7,6 @@ public enum PuzzleId {
     HAUNTED_CLOCK,
     SPIRIT_MIRROR,
     RITUAL_SEQUENCE,
-    CODE_LOCK
+    CODE_LOCK,
+    JUKEBOX_CIRCLES
 }

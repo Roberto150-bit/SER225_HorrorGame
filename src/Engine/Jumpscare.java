@@ -20,7 +20,9 @@ public class Jumpscare {
         // Ghost and CosmicCreeper share the wendigo, each with its own scream and flash; it reaches out and grabs the player
         // "Wendigo - inspired by Until Dawn" by marc3_C, CC-BY-4.0
         GHOST("WendigoScareApproach.png", "WendigoScareFace.png", "ghostScream.wav", new Color(230, 235, 255), "WendigoGrab", 7),
-        CREEPER("WendigoScareApproach.png", "WendigoScareFace.png", "creeperScream.wav", new Color(170, 0, 0), "WendigoGrab", 7);
+        CREEPER("WendigoScareApproach.png", "WendigoScareFace.png", "creeperScream.wav", new Color(170, 0, 0), "WendigoGrab", 7),
+        // the Jukebox Circles puzzle, when its song runs out (the player doesn't die)
+        CLOWN("ClownScareApproach.png", "ClownScareFace.png", "clownSceam.wav", new Color(200, 0, 0));
 
         private final String approachImageFile;
         private final String faceImageFile;

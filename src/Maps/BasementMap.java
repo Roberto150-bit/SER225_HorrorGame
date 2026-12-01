@@ -36,6 +36,12 @@ public class BasementMap extends Map {
         // the other puzzles are spread through the dungeon rooms (see DungeonRoomSetup)
         enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 10, 2, DungeonRoomSetup.BASEMENT_PUZZLE, PuzzleId.SYMBOL_LOCK, PuzzleDifficulty.MEDIUM));
 
+        // TEMPORARY, for testing: one Jukebox Circles puzzle per difficulty along the bottom of the room (easy, medium, hard
+        // from left to right). They don't unlock anything. Remove these when the puzzle moves to Chapter 2.
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 8, 6, "test_jukebox_circles_easy", PuzzleId.JUKEBOX_CIRCLES, PuzzleDifficulty.EASY));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 9, 6, "test_jukebox_circles_medium", PuzzleId.JUKEBOX_CIRCLES, PuzzleDifficulty.MEDIUM));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 10, 6, "test_jukebox_circles_hard", PuzzleId.JUKEBOX_CIRCLES, PuzzleDifficulty.HARD));
+
         return enhancedMapTiles;
     }
 
