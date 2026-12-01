@@ -616,7 +616,11 @@ public class StainedGlassMinigame implements PuzzleMinigame {
             case MEDIUM:
                 return "HINT: " + misplaced + " IN THE WRONG SPOT, " + turned + " TURNED THE WRONG WAY";
             default:
-                return "HINT: " + (misplaced + turned) + " PANES IN THE WINDOW ARE WRONG";
+                int wrong = misplaced + turned;
+                if (wrong == 0) {
+                    return "HINT: EVERY PANE IN THE WINDOW IS RIGHT - " + inTray + " STILL LOOSE";
+                }
+                return "HINT: " + wrong + (wrong == 1 ? " PANE IN THE WINDOW IS WRONG" : " PANES IN THE WINDOW ARE WRONG");
         }
     }
 
@@ -851,17 +855,10 @@ public class StainedGlassMinigame implements PuzzleMinigame {
         int px = HELP_X + HELP_W - previewW - 18;
         int py = HELP_Y + 46;
         graphicsHandler.drawFilledRectangle(px - 3, py - 3, previewW + 6, previewH + 6, STONE);
-        if (difficulty == PuzzleDifficulty.HARD) {
-            graphicsHandler.drawFilledRectangle(px, py, previewW, previewH, new Color(30, 30, 45));
-            g.setColor(GOLD);
-            g.setStroke(new BasicStroke(2f));
-            int cx = px + previewW / 2;
-            int arm = previewH / 2 - 6;
-            g.drawLine(cx, py + 6, cx, py + previewH - 6);
-            g.drawLine(cx - arm * 2 / 3, py + previewH / 2 - arm / 2, cx + arm * 2 / 3, py + previewH / 2 - arm / 2);
-        } else {
-            drawPreview(g, px, py, previewW, previewH, difficulty == PuzzleDifficulty.EASY ? 1f : 0.45f);
-        }
+        // the finished window itself: full colour on easy, fainter on medium, faintest on hard
+        graphicsHandler.drawFilledRectangle(px, py, previewW, previewH, new Color(12, 10, 14));
+        float previewAlpha = difficulty == PuzzleDifficulty.EASY ? 1f : (difficulty == PuzzleDifficulty.MEDIUM ? 0.6f : 0.35f);
+        drawPreview(g, px, py, previewW, previewH, previewAlpha);
         drawCentered(graphicsHandler, "the window, whole", px + previewW / 2, py + previewH + 14,
                 new Font("Serif", Font.ITALIC, 10), BORDER);
 
