@@ -38,8 +38,7 @@ public class JukeboxCirclesMinigame implements PuzzleMinigame {
     private static final int PANEL_H = 350;
     private static final int CENTER_X = 400;
 
-    // the panel artwork (1499x1049, drawn at 500x350); everything below sits in its empty frames
-    private static final String PANEL_IMAGE = "JukeboxCircles/jukebox_circles_panel.png";
+    // everything below sits in the empty frames of the panel artwork (1499x1049, drawn by PuzzleUI at 500x350)
 
     // the title strip at the top of the panel
     private static final int TITLE_Y = 145;
@@ -463,10 +462,7 @@ public class JukeboxCirclesMinigame implements PuzzleMinigame {
         Object previousAntialiasing = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        // the jukebox's own artwork, drawn over PuzzleUI's plain panel (and its generic "PUZZLE" title)
-        graphicsHandler.drawImage(PuzzleAssets.get(PANEL_IMAGE), PANEL_X, PANEL_Y, PANEL_W, PANEL_H);
-        graphicsHandler.drawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, BORDER, 2);
-
+        // PuzzleUI draws the panel artwork (jukebox_circles_panel.png) behind this, as it does for the other puzzles
         drawCentered(graphicsHandler, "THE JUKEBOX HYMN", CENTER_X, TITLE_Y, new Font("Serif", Font.BOLD, 17), GOLD);
         // the subtitle doubles as the wrong-answer message
         if (wrongTimer > 0) {

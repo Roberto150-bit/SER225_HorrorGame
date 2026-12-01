@@ -97,6 +97,12 @@ public class PuzzleUI {
             );
         }
 
+        if (config.getPuzzleType() == PuzzleId.JUKEBOX_CIRCLES) {
+            backgroundImage = PuzzleAssets.get(
+                "JukeboxCircles/jukebox_circles_panel.png"
+            );
+        }
+
         // Check whether this specific puzzle was solved before.
         alreadyCompleted = PuzzleManager.isCompleted(
             config.getInstanceId()
