@@ -48,6 +48,19 @@ public class BasementMap extends Map {
         enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 6, 2, "test_puppet_dances_medium", PuzzleId.PUPPET_DANCES, PuzzleDifficulty.MEDIUM));
         enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 7, 2, "test_puppet_dances_hard", PuzzleId.PUPPET_DANCES, PuzzleDifficulty.HARD));
 
+        // TEMPORARY, for testing: Shattered Stained Glass (bottom left, stand above and face down), Father's Music Box
+        // (top left, stand below and face up) and Confession Booth (right wall, stand left of it and face right),
+        // easy / medium / hard in each group. They don't unlock anything. Remove these when the puzzles move to Chapter 2.
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 2, 6, "test_stained_glass_easy", PuzzleId.STAINED_GLASS, PuzzleDifficulty.EASY));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 3, 6, "test_stained_glass_medium", PuzzleId.STAINED_GLASS, PuzzleDifficulty.MEDIUM));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 4, 6, "test_stained_glass_hard", PuzzleId.STAINED_GLASS, PuzzleDifficulty.HARD));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 2, 2, "test_music_box_easy", PuzzleId.MUSIC_BOX, PuzzleDifficulty.EASY));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 3, 2, "test_music_box_medium", PuzzleId.MUSIC_BOX, PuzzleDifficulty.MEDIUM));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 4, 2, "test_music_box_hard", PuzzleId.MUSIC_BOX, PuzzleDifficulty.HARD));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 12, 5, "test_confession_booth_easy", PuzzleId.CONFESSION_BOOTH, PuzzleDifficulty.EASY));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 12, 6, "test_confession_booth_medium", PuzzleId.CONFESSION_BOOTH, PuzzleDifficulty.MEDIUM));
+        enhancedMapTiles.add(DungeonRoomSetup.puzzle(this, 12, 7, "test_confession_booth_hard", PuzzleId.CONFESSION_BOOTH, PuzzleDifficulty.HARD));
+
         return enhancedMapTiles;
     }
 

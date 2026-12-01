@@ -174,6 +174,16 @@ public class PuzzleObject extends EnhancedMapTile {
             case PUPPET_DANCES:
                 return "Puzzles/PuppetDances/PuzzleTheater.png";
 
+            // placeholders: these reuse Chapter 1 sprites until they get their own
+            case STAINED_GLASS:
+                return "Puzzles/SpiritMirror/PuzzleMirror.png";
+
+            case MUSIC_BOX:
+                return "Puzzles/HauntedClock/PuzzleClock.png";
+
+            case CONFESSION_BOOTH:
+                return "Puzzles/SymbolLock/PuzzleLockbox.png";
+
             default:
                 throw new IllegalArgumentException(
                     "Unsupported puzzle type: " + config.getPuzzleType()
