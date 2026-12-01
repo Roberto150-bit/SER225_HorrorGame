@@ -307,6 +307,14 @@ public class PlayLevelScreen extends Screen implements GameListener {
             return;
         }
 
+        // silence while a jumpscare is on screen, so only its scream is heard; the room's music comes back once it ends
+        if (Jumpscare.isPlaying()) {
+            if (MusicManager.getCurrentFile() != null) {
+                MusicManager.stop();
+            }
+            return;
+        }
+
         if (playLevelScreenState == PlayLevelScreenState.PAUSED || playLevelScreenState == PlayLevelScreenState.LOSE) {
             return;
         }
