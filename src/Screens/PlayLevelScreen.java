@@ -2,6 +2,7 @@ package Screens;
 
 import Enemies.Ghost;
 import Enemies.NecromancerBoss;
+import Enemies.VoidStalkerSpawner;
 import Engine.GraphicsHandler;
 import Engine.Jumpscare;
 import Engine.Key;
@@ -95,6 +96,14 @@ public class PlayLevelScreen extends Screen implements GameListener {
     // Ghosts waiting to enter another room.
     private final ArrayList<GhostArrival> ghostArrivals = new ArrayList<>();
 
+    // the Void Stalker appears at a random moment on the second level (the house) and hunts the player from then on
+    private final VoidStalkerSpawner voidStalkerSpawner = new VoidStalkerSpawner();
+
+    // beating Chapter 1 gives back this many hearts (never more than the maximum)
+    private static final int HEARTS_RESTORED_AFTER_CHAPTER_ONE = 2;
+    // how many it actually gave back, announced when the player continues
+    private int heartsRestoredAfterChapter = 0;
+
     // last spot the player stood that wasn't inside a wall, used to rescue them if something pushes them into one
     private float lastSafePlayerX, lastSafePlayerY;
 
@@ -152,7 +161,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
         // Reset ghost pursuit when starting a new playthrough.
         ghostArrivals.clear();
         pursuingGhostDistances.clear();
-        
+        voidStalkerSpawner.reset();
+        heartsRestoredAfterChapter = 0;
+
         loadedRooms.put(map.getClass().getName(), map);
         map.setFlagManager(flagManager);
 
@@ -239,6 +250,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
                 }
                 map.update(player);
                 keepPlayerOutOfWalls();
+                voidStalkerSpawner.update(map, player, flagManager, isPlayingAsGrace(), this::isGhostArriving);
 
                 darknessManager.update();
                 if (checkpointMessageTimer > 0) {
@@ -434,6 +446,8 @@ public class PlayLevelScreen extends Screen implements GameListener {
         preloadedRooms.clear();
         ghostArrivals.clear();
         pursuingGhostDistances.clear();
+        // the rooms are rebuilt without it, so (unless it was destroyed before this checkpoint) it comes again later
+        voidStalkerSpawner.reset();
 
         // a fresh copy of the room, with the inventory and journal as they were
         map = checkpoint.createRoom();
@@ -493,6 +507,8 @@ public class PlayLevelScreen extends Screen implements GameListener {
         }
         // Chapter 1 is complete: the card goes up over the game, and the player can keep going from here
         flagManager.addFlag(DungeonSecretRoomMap.CHAPTER_COMPLETE_FLAG, true);
+        // a reward for beating the first level: some hearts back before the house
+        heartsRestoredAfterChapter = Player.heal(HEARTS_RESTORED_AFTER_CHAPTER_ONE);
         playLevelScreenState = PlayLevelScreenState.LEVEL_COMPLETED;
         winScreen.open();
     }
@@ -503,6 +519,21 @@ public class PlayLevelScreen extends Screen implements GameListener {
         Mouse.hideCursor();
         keyLocker.lockKey(Key.ESC);
         saveCheckpoint();
+        if (heartsRestoredAfterChapter > 0) {
+            checkpointMessage = "Checkpoint reached  -  " + heartsRestoredAfterChapter
+                    + (heartsRestoredAfterChapter == 1 ? " heart" : " hearts") + " restored";
+            heartsRestoredAfterChapter = 0;
+        }
+    }
+
+    // true while this enemy is on its way through a door after the player (it isn't in any room until it arrives)
+    private boolean isGhostArriving(Ghost ghost) {
+        for (GhostArrival arrival : ghostArrivals) {
+            if (arrival.ghost == ghost) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // a script (e.g. DoorScript) has asked to move the player to a different map

@@ -21,6 +21,9 @@ public class Jumpscare {
         // "Wendigo - inspired by Until Dawn" by marc3_C, CC-BY-4.0
         GHOST("WendigoScareApproach.png", "WendigoScareFace.png", "ghostScream.wav", new Color(230, 235, 255), "WendigoGrab", 7),
         CREEPER("WendigoScareApproach.png", "WendigoScareFace.png", "creeperScream.wav", new Color(170, 0, 0), "WendigoGrab", 7),
+        // VoidStalker, with a violet flash. Rendered from "Black Demon" by simonemaccari, CC-BY-4.0
+        // (https://sketchfab.com/3d-models/black-demon-46e2b97deeb7471696c66274eea7e824, Resources/black_demon.glb)
+        BLACK_DEMON("BlackDemonScareApproach.png", "BlackDemonScareFace.png", "slasherScream.wav", new Color(170, 70, 255)),
         // the Jukebox Circles puzzle, when its song runs out (the player doesn't die)
         CLOWN("ClownScareApproach.png", "ClownScareFace.png", "clownSceam.wav", new Color(200, 0, 0)),
         // the Puppet Dances puzzle, when the last string snaps (the player doesn't die)

@@ -412,6 +412,13 @@ public abstract class Player extends GameObject {
     public static void setHealth(int newHealth) {
         health = newHealth;
     }
+
+    // gives back up to this many hearts, never going over the maximum; returns how many were actually restored
+    public static int heal(int hearts) {
+        int before = health;
+        health = Math.min(maxHealth, health + Math.max(0, hearts));
+        return health - before;
+    }
     public int getMaxHealth() { return maxHealth; }
     public boolean isHurt() { return hurtTimer > 0; }
     public boolean isDead() { return health <= 0; }

@@ -596,7 +596,7 @@ public class Ghost extends NPC {
         Graphics2D g = graphicsHandler.getGraphics();
         Composite oldComposite = g.getComposite();
 
-        if (isBanished) {
+        if (isBanished && fadesWhenBanished()) {
             // fade out while being banished
             g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.max(0f, banishTimer / (float) banishFrames)));
         } else if (hurtTimer > 0 && (hurtTimer / 3) % 2 == 0) {
@@ -628,6 +628,11 @@ public class Ghost extends NPC {
 
     // false for enemies whose health is shown somewhere else (the boss's bar)
     protected boolean showsHearts() {
+        return true;
+    }
+
+    // false for enemies whose death animation should play out in full instead of fading away (the VoidStalker's burst)
+    protected boolean fadesWhenBanished() {
         return true;
     }
 
