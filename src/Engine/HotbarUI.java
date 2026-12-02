@@ -5,8 +5,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
 // the player's 6 slot inventory bar
 // the equipped weapon (lit up red) is used with SPACE or a left click, and stays equipped after each use
@@ -68,24 +66,13 @@ public class HotbarUI {
             xSlots[i] = i * SLOT_SPACING;
         }
 
-        try {
-            slotBackgroundImage = ImageIO.read(getClass().getResourceAsStream("/Resources/SingleHotbarSlot.png"));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        slotBackgroundImage = ImageLoader.loadWithAlpha("SingleHotbarSlot.png");
 
         for(int i = 0; i < HEART_COUNT; i++) {
             xHearts[i] = i * HEART_SPACING;
         }
 
-        try {
-            heartImage = ImageIO.read(getClass().getResourceAsStream("/Resources/heartIcon.png"));
-            if (heartImage == null) {
-                System.out.println("The heart image could not be found for HOTBARUI.java");
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Unable to load heart icon from " + Config.RESOURCES_PATH, e);
-        }
+        heartImage = ImageLoader.loadWithAlpha("heartIcon.png");
     }
 
     // canTakeInput is false while something else needs the keyboard/mouse (puzzles, textboxes, the journal)

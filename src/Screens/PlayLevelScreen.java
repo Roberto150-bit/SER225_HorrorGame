@@ -3,6 +3,7 @@ package Screens;
 import Enemies.Ghost;
 import Enemies.NecromancerBoss;
 import Enemies.VoidStalkerSpawner;
+import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.Jumpscare;
 import Engine.Key;
@@ -35,19 +36,19 @@ import java.util.HashSet;
 
 // This class is for when the RPG game is actually being played
 public class PlayLevelScreen extends Screen implements GameListener {
-    private static final String GAMEPLAY_MUSIC = "Resources/Audios/Music/FirstBackgroundMusic.wav";
+    private static final String GAMEPLAY_MUSIC = Config.RESOURCES_PATH + "Audios/Music/FirstBackgroundMusic.wav";
     // music for each situation, with volumes picked so the music sits under the sound effects
     // (the exploration track is mastered much louder than the others, so it plays quieter)
-    private static final String EXPLORATION_MUSIC = "Resources/Audios/Music/FirstBackgroundMusic.wav";
+    private static final String EXPLORATION_MUSIC = Config.RESOURCES_PATH + "Audios/Music/FirstBackgroundMusic.wav";
     private static final float EXPLORATION_VOLUME = 0.45f;
-    private static final String GHOST_CHASE_MUSIC = "Resources/Audios/Music/Whisper of the Abyss.wav";
+    private static final String GHOST_CHASE_MUSIC = Config.RESOURCES_PATH + "Audios/Music/Whisper of the Abyss.wav";
     private static final float GHOST_CHASE_VOLUME = 0.6f;
-    private static final String BOSS_MUSIC = "Resources/Audios/horrorthriller.wav";
+    private static final String BOSS_MUSIC = Config.RESOURCES_PATH + "Audios/horrorthriller.wav";
     private static final float BOSS_VOLUME = 0.8f;
     // a low drone in the ritual chamber while the Necromancer waits
-    private static final String BOSS_ROOM_AMBIENCE = "Resources/Audios/Music/BackgroundLowNoise.wav";
+    private static final String BOSS_ROOM_AMBIENCE = Config.RESOURCES_PATH + "Audios/Music/BackgroundLowNoise.wav";
     private static final float BOSS_ROOM_AMBIENCE_VOLUME = 1f;
-    private static final String ENDING_MUSIC = "Resources/Audios/Music/Where My Home Is.wav";
+    private static final String ENDING_MUSIC = Config.RESOURCES_PATH + "Audios/Music/Where My Home Is.wav";
     private static final float ENDING_VOLUME = 0.8f;
 
     // the latest checkpoint, restarted from after dying
@@ -138,7 +139,6 @@ public class PlayLevelScreen extends Screen implements GameListener {
     public void initialize() {
         // setup state
         flagManager = new FlagManager();
-        flagManager.addFlag("hasLostBall", false);
         flagManager.addFlag("HasEnteredRoom", false);
 
         // a new game starts with every door locked again and a new code for the final seal

@@ -1,7 +1,6 @@
 package MapEditor;
 
 import Level.Map;
-import Maps.TestMap;
 import Maps.TitleScreenMap;
 import Maps.BasementMap;
 import Maps.DungeonCellMap;
@@ -12,7 +11,6 @@ import java.util.ArrayList;
 public class EditorMaps {
     public static ArrayList<String> getMapNames() {
         return new ArrayList<String>() {{
-            add("TestMap");
             add("TitleScreen");
             add("BasementMap");
             add("DungeonCellMap");
@@ -31,8 +29,6 @@ public class EditorMaps {
 
     public static Map getMapByName(String mapName) {
         switch(mapName) {
-            case "TestMap":
-                return new TestMap();
             case "TitleScreen":
                 return new TitleScreenMap();
             case "BasementMap":

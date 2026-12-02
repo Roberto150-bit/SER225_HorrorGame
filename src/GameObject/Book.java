@@ -2,6 +2,7 @@ package GameObject;
 
 //In order to display the book as a GIF I need to cycle through the frames.
 
+import Engine.Config;
 import Engine.GraphicsHandler;
 import Engine.Key;
 import Engine.KeyLocker;
@@ -19,8 +20,8 @@ import javax.imageio.ImageIO;
 public class Book {
     private BufferedImage image;
     private boolean isActive = false;
-    private Key interactKey = Key.J; // key to interact with the book
-    private Key interactKey2 = Key.TAB; // key to interact with
+    private Key interactKey = Key.C; // key to open/close the journal (what the intro and the help page tell the player)
+    private Key interactKey2 = Key.TAB; // a second key that also opens/closes it
     private Key closeKey = Key.ESC; // key to close the book
     private KeyLocker keyLocker = new KeyLocker();
 
@@ -41,7 +42,7 @@ public class Book {
     public Book() {
         if (sharedFrames == null) {
             sharedFrames = new ArrayList<>();
-            loadFrames(sharedFrames, "src/Resources/BookFramesPNG/Intensity", FRAME_COUNT);
+            loadFrames(sharedFrames, Config.RESOURCES_PATH + "BookFramesPNG/Intensity", FRAME_COUNT);
         }
         frames = sharedFrames;
         buildPingPongOrder();
@@ -99,7 +100,7 @@ public class Book {
         if (canToggle && Keyboard.isKeyDown(closeKey) && !keyLocker.isKeyLocked(closeKey)) {
             keyLocker.lockKey(closeKey);
             isActive = false; // close the book
-            SoundPlayer.play("bookClosing.wav");
+            SoundPlayer.play("bookOpening.wav");
         }
         else if (Keyboard.isKeyUp(closeKey)) {
             keyLocker.unlockKey(closeKey);

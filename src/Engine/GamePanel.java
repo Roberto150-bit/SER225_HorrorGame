@@ -1,7 +1,6 @@
 package Engine;
 
 import GameObject.Rectangle;
-import SpriteFont.SpriteFont;
 import Utils.Colors;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -19,16 +18,10 @@ public class GamePanel extends JPanel {
 	// used to draw graphics to the panel
 	private GraphicsHandler graphicsHandler;
 
-	private boolean isGamePaused = false;
-	private SpriteFont pauseLabel;
-	private KeyLocker keyLocker = new KeyLocker();
+	// (pausing is the ESC pause menu in PlayLevelScreen)
 	private Cursor hiddenCursor;
-	private final Key pauseKey = Key.P;
 	private Thread gameLoopProcess;
 
-	private Key showFPSKey = Key.G;
-	private SpriteFont fpsDisplayLabel;
-	private boolean showFPS = false;
 	private int currentFPS;
 	private boolean doPaint;
 
@@ -55,12 +48,6 @@ public class GamePanel extends JPanel {
 		graphicsHandler = new GraphicsHandler();
 
 		screenManager = new ScreenManager();
-
-		pauseLabel = new SpriteFont("PAUSE", 365, 280, "Arial", 24, Color.white);
-		pauseLabel.setOutlineColor(Color.black);
-		pauseLabel.setOutlineThickness(2.0f);
-
-		fpsDisplayLabel = new SpriteFont("FPS", 4, 3, "Arial", 12, Color.black);
 
 		currentFPS = Config.TARGET_FPS;
 
@@ -95,51 +82,12 @@ public class GamePanel extends JPanel {
 	}
 
 	public void update() {
-		updatePauseState();
-		updateShowFPSState();
-
-		if (!isGamePaused) {
-			screenManager.update();
-		}
-	}
-
-	private void updatePauseState() {
-		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey)) {
-			isGamePaused = !isGamePaused;
-			keyLocker.lockKey(pauseKey);
-		}
-
-		if (Keyboard.isKeyUp(pauseKey)) {
-			keyLocker.unlockKey(pauseKey);
-		}
-	}
-
-	private void updateShowFPSState() {
-		if (Keyboard.isKeyDown(showFPSKey) && !keyLocker.isKeyLocked(showFPSKey)) {
-			showFPS = !showFPS;
-			keyLocker.lockKey(showFPSKey);
-		}
-
-		if (Keyboard.isKeyUp(showFPSKey)) {
-			keyLocker.unlockKey(showFPSKey);
-		}
-
-		fpsDisplayLabel.setText("FPS: " + currentFPS);
+		screenManager.update();
 	}
 
 	public void draw() {		// Renderer	
 		// draw current game state
 		screenManager.draw(graphicsHandler);
-
-		// if game is paused, draw pause gfx over Screen gfx
-		if (isGamePaused) {
-			pauseLabel.draw(graphicsHandler);
-			graphicsHandler.drawFilledRectangle(0, 0, ScreenManager.getScreenWidth(), ScreenManager.getScreenHeight(), new Color(0, 0, 0, 100));
-		}
-
-		if (showFPS) {
-			fpsDisplayLabel.draw(graphicsHandler);
-		}
 	}
 
 	@Override

@@ -105,11 +105,17 @@ public class GreatDoor extends EnhancedMapTile {
     public int getGuardiansRemaining() {
         int remaining = 0;
         for (Ghost guardian : guardians) {
-            if (guardian.getHealth() > 0) {
+            if (isStillInRoom(guardian)) {
                 remaining++;
             }
         }
         return remaining;
+    }
+
+    // alive and still on the map: restarting from a checkpoint clears enemies near the player after the guardians
+    // are chosen, and a guardian taken off the map that way can never be banished, so it mustn't keep the door shut
+    private boolean isStillInRoom(Ghost guardian) {
+        return guardian.getHealth() > 0 && (map == null || map.getNPCs().contains(guardian));
     }
 
     public boolean isUnsealed() {
@@ -289,6 +295,9 @@ public class GreatDoor extends EnhancedMapTile {
         if (spawnFlashTimer > 0) {
             float strength = spawnFlashTimer / (float) SPAWN_FLASH_FRAMES;
             for (Ghost guardian : guardians) {
+                if (!isStillInRoom(guardian)) {
+                    continue;
+                }
                 float gx = guardian.getCalibratedBounds().getX() + guardian.getBounds().getWidth() / 2f;
                 float gy = guardian.getCalibratedBounds().getY() + guardian.getBounds().getHeight() / 2f - 20;
                 RitualFire.glow(g, gx, gy, 70 * (1.4f - strength * 0.4f), new Color(230, 40, 40), strength);

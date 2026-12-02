@@ -35,7 +35,7 @@ public class MenuScreen extends Screen {
     public void initialize() {
         menuImage = ImageLoader.loadWithAlpha("TitleScreenImage.png");
         try {
-            Font secretSolver = Font.createFont(Font.TRUETYPE_FONT, new FileInputStream(new File("src/Resources/secret_solver.ttf"))).deriveFont(50f);
+            Font secretSolver = Font.createFont(Font.TRUETYPE_FONT, new FileInputStream(new File(Config.FONTS_PATH + "secret_solver.ttf"))).deriveFont(50f);
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(secretSolver);
             playGame = new SpriteFont("PLAY GAME", 200, 123, secretSolver, new Color(49, 207, 240));
@@ -63,7 +63,7 @@ public class MenuScreen extends Screen {
         //keyLocker.lockKey(Key.ESC);
 
         // Play music here
-        MusicManager.play("Resources/Audios/Music/BackgroundHorror.wav", 0.6f, true);
+        MusicManager.play(Config.RESOURCES_PATH + "Audios/Music/BackgroundHorror.wav", 0.6f, true);
     }
 
     public void update() {

@@ -41,7 +41,7 @@ public class UI {
     public UI() {
         try {
             // Loads custom text for the book
-            Font secretSolver = Font.createFont(Font.TRUETYPE_FONT, new FileInputStream(new File("src/Resources/secret_solver.ttf"))).deriveFont(Font.PLAIN, 30f);
+            Font secretSolver = Font.createFont(Font.TRUETYPE_FONT, new FileInputStream(new File(Config.FONTS_PATH + "secret_solver.ttf"))).deriveFont(Font.PLAIN, 30f);
             GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
             ge.registerFont(secretSolver);
             secretSolverFont = secretSolver;

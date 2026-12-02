@@ -339,7 +339,6 @@ public abstract class Player extends GameObject {
 
     public void collectItem() {
         hasCollectible = true;
-        System.out.println("Item collected");
     }
 
     public boolean hasCollectible() {

@@ -46,15 +46,6 @@ public class PuzzleScriptAction extends ScriptAction {
                 for (GameListener listener : map.getListeners()) {
                     listener.onCheckpointReached();
                 }
-
-                System.out.println(
-                    "Puzzle completed! +50 XP | Level: "
-                    + PlayerProgressManager.getLevel()
-                    + " | XP: "
-                    + PlayerProgressManager.getCurrentXP()
-                    + "/"
-                    + PlayerProgressManager.getXPRequired()
-                );
             }
         }
 
