@@ -10,6 +10,7 @@ import Scripts.Chapter2.GraceStory;
 import Scripts.DoorScript;
 import Tilesets.HouseDenTileset;
 import Utils.Direction;
+import Utils.Point;
 import java.util.ArrayList;
 
 // The den, through the left wall of the entrance hall: a sitting room around a fireplace that's still warm
@@ -22,9 +23,15 @@ public class HouseDenMap extends Map {
     // the embers in the fireplace let the player see a little further than in the rest of the house
     private static final float LIGHT_RADIUS = 280;
 
+    // the second level is harder than the dungeon: every kind of enemy haunts the den, this many of each
+    // (plus a creeper's stain), a new layout every time the room is built
+    private static final int ENEMIES_OF_EACH_KIND = 1;
+
     public HouseDenMap() {
         super("HouseDenMap.txt", new HouseDenTileset());
         this.playerStartPosition = getMapTile(FROM_HALL_X, FROM_HALL_Y).getLocation();
+        // nothing waits right where Grace comes in
+        DungeonRoomSetup.addEveryEnemyKind(this, ENEMIES_OF_EACH_KIND, new Point(FROM_HALL_X, FROM_HALL_Y));
     }
 
     @Override

@@ -10,6 +10,7 @@ import Scripts.Chapter2.GraceStory;
 import Scripts.DoorScript;
 import Tilesets.HouseStudyTileset;
 import Utils.Direction;
+import Utils.Point;
 import java.util.ArrayList;
 
 // The study, through the right wall of the entrance hall: an old office lined with bookshelves
@@ -19,9 +20,15 @@ public class HouseStudyMap extends Map {
     // where the player arrives from the entrance hall: the tile beside the door
     public static final int FROM_HALL_X = 1, FROM_HALL_Y = 5;
 
+    // the second level is harder than the dungeon: every kind of enemy haunts the study, this many of each
+    // (plus a creeper's stain), a new layout every time the room is built
+    private static final int ENEMIES_OF_EACH_KIND = 1;
+
     public HouseStudyMap() {
         super("HouseStudyMap.txt", new HouseStudyTileset());
         this.playerStartPosition = getMapTile(FROM_HALL_X, FROM_HALL_Y).getLocation();
+        // nothing waits right where Grace comes in
+        DungeonRoomSetup.addEveryEnemyKind(this, ENEMIES_OF_EACH_KIND, new Point(FROM_HALL_X, FROM_HALL_Y));
     }
 
     // Grace's story: the shattered stained glass, by the bookshelves in the top left (stand below it, face up)

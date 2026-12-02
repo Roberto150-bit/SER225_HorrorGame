@@ -3,6 +3,7 @@ package Maps;
 import Enemies.CosmicCreeper;
 import Enemies.CreepyStickEnemy;
 import Enemies.Ghost;
+import Enemies.SmallGhost;
 import Enemies.WeirdEnemy;
 import EnhancedMapTiles.NoteObject;
 import EnhancedMapTiles.PuzzleObject;
@@ -22,7 +23,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Random;
 
-// shared helpers the dungeon rooms use to place their puzzles, code notes and ghosts
+// shared helpers the dungeon rooms (and the house's) use to place their puzzles, code notes and ghosts
 public class DungeonRoomSetup {
 
     // ids of the puzzles that unlock each door, in the order the player solves them
@@ -105,11 +106,18 @@ public class DungeonRoomSetup {
     // call at the end of a map's constructor, after its doors and objects are set up, so they can be avoided
     // returns the enemies it placed (stick enemies first), so a room can give one of them an item to drop
     public static ArrayList<Ghost> addRandomGhosts(Map map, int stickCount, int weirdCount, int ghostCount) {
+        return addRandomGhosts(map, stickCount, weirdCount, ghostCount, 0);
+    }
+
+    // the same, with small ghosts too, and kept away from extra tiles as if they were doors: pass the tiles the player
+    // arrives on (so nothing is waiting right where they walk in, even in a room whose door has no script yet)
+    public static ArrayList<Ghost> addRandomGhosts(Map map, int stickCount, int weirdCount, int ghostCount, int smallGhostCount,
+                                                   Point... keepClearOf) {
         ArrayList<Ghost> enemies = new ArrayList<>();
-        ArrayList<Point> doors = findDoors(map);
+        ArrayList<Point> doors = findDoors(map, keepClearOf);
         ArrayList<Point> openTiles = findGhostSpawnTiles(map, doors, GHOST_DOOR_DISTANCE);
         // small rooms might not have enough space that far from the doors, so allow closer spots if needed
-        if (openTiles.size() < stickCount + weirdCount + ghostCount) {
+        if (openTiles.size() < stickCount + weirdCount + ghostCount + smallGhostCount) {
             openTiles = findGhostSpawnTiles(map, doors, GHOST_DOOR_DISTANCE - 1);
         }
         // lurking spots: open tiles against a wall, near an entrance or anywhere along the sides
@@ -158,12 +166,28 @@ public class DungeonRoomSetup {
             }
             enemies.add(placeEnemy(map, new Ghost(id++, new Point(0, 0)), tile));
         }
+        for (int i = 0; i < smallGhostCount; i++) {
+            Point tile = takeRandom(openTiles, taken, map);
+            if (tile == null) {
+                break;
+            }
+            enemies.add(placeEnemy(map, new SmallGhost(id++, new Point(0, 0)), tile));
+        }
         return enemies;
     }
 
-    // hides a CosmicCreeper's stain on a random open tile away from the doors
-    public static CosmicCreeper addCreeperTrap(Map map) {
-        ArrayList<Point> doors = findDoors(map);
+    // every kind of enemy at once, for the house (the second level is meant to be harder than the dungeon):
+    // `eachKind` stick creatures, lurkers, pale ghosts and small ghosts, plus a creeper's stain,
+    // kept away from the doors and from the tiles the player arrives on
+    public static ArrayList<Ghost> addEveryEnemyKind(Map map, int eachKind, Point... keepClearOf) {
+        ArrayList<Ghost> enemies = addRandomGhosts(map, eachKind, eachKind, eachKind, eachKind, keepClearOf);
+        addCreeperTrap(map, keepClearOf);
+        return enemies;
+    }
+
+    // hides a CosmicCreeper's stain on a random open tile away from the doors (and from any keepClearOf tiles)
+    public static CosmicCreeper addCreeperTrap(Map map, Point... keepClearOf) {
+        ArrayList<Point> doors = findDoors(map, keepClearOf);
         HashSet<Integer> taken = new HashSet<>();
         // keep the stain off tiles an enemy already starts on
         for (NPC npc : map.getNPCs()) {
@@ -211,9 +235,12 @@ public class DungeonRoomSetup {
         return enemy;
     }
 
-    // tiles with an interact script are the doors
-    private static ArrayList<Point> findDoors(Map map) {
+    // tiles with an interact script are the doors, plus any extra tiles to keep enemies away from
+    private static ArrayList<Point> findDoors(Map map, Point... keepClearOf) {
         ArrayList<Point> doors = new ArrayList<>();
+        for (Point tile : keepClearOf) {
+            doors.add(tile);
+        }
         for (int y = 0; y < map.getHeight(); y++) {
             for (int x = 0; x < map.getWidth(); x++) {
                 if (map.getMapTile(x, y).getInteractScript() != null) {
